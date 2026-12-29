@@ -22,12 +22,22 @@ function verticalGap(it: Interior, y: number): number {
   return best
 }
 
-function shouldMount(it: Interior, y: number, d: number): boolean {
-  return d < it.near && verticalGap(it, y) <= NEAR_Y
+/**
+ * Visible through an exterior window/door from outside the building (d > 0.4 keeps interior-only `within()` checks
+ * from pulling in unseen upper floors like Block A's design/upper storeys while standing on the ground floor).
+ */
+function seenFromOutside(it: Interior, x: number, y: number, z: number, d: number): boolean {
+  return d > 0.4 && it.seen(x, y + 1.7, z)
 }
 
-function shouldDrop(it: Interior, y: number, d: number, slack: number): boolean {
-  return d > it.near + slack || verticalGap(it, y) > DROP_Y
+function shouldMount(it: Interior, x: number, y: number, z: number, d: number): boolean {
+  if (d >= it.near) return false
+  return verticalGap(it, y) <= NEAR_Y || seenFromOutside(it, x, y, z, d)
+}
+
+function shouldDrop(it: Interior, x: number, y: number, z: number, d: number, slack: number): boolean {
+  if (d > it.near + slack) return true
+  return verticalGap(it, y) > DROP_Y && !seenFromOutside(it, x, y, z, d)
 }
 
 /** Reports once everything below it is mounted: children's effects, colliders included, run before this one. */
@@ -115,8 +125,8 @@ export function Interiors() {
     let add: Interior | null = null, least = Infinity, drop = false
     for (const it of INTERIORS) {
       const d = away(it.building.rect, x, z), has = live.on.includes(it.id)
-      if (has && shouldDrop(it, y, d, slack)) drop = true
-      if (!has && shouldMount(it, y, d)) {
+      if (has && shouldDrop(it, x, y, z, d, slack)) drop = true
+      if (!has && shouldMount(it, x, y, z, d)) {
         const score = d + verticalGap(it, y) * 2
         if (score < least) { least = score; add = it }
       }
@@ -125,7 +135,7 @@ export function Interiors() {
     // Nearest first, one at a time, so a building with three parts never stalls a single frame with all of them.
     live.on = live.on.filter((id) => {
       const it = INTERIORS.find((i) => i.id === id)!
-      return !shouldDrop(it, y, away(it.building.rect, x, z), slack)
+      return !shouldDrop(it, x, y, z, away(it.building.rect, x, z), slack)
     })
     if (add) live.on.push(add.id)
     setOn([...live.on])

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { useGame } from '../state/store'
-import { drawSurface, type Raster, type Surface, type SurfaceName } from './textures'
+import { drawSurface, halveSurface, type Raster, type Surface, type SurfaceName } from './textures'
 
 /**
  * Hands out each texture at once as a single dot of its average colour, and fills in the real pixels when they are
@@ -76,9 +76,13 @@ function arrive(name: SurfaceName, s: Surface) {
 let crew: Worker[] | null = null
 let turn = 0
 /** Old browsers, or a worker that will not start: one surface at a time here instead, with room to breathe between. */
-function drawHere(name: SurfaceName) {
+function drawHere(name: SurfaceName, half = useGame.getState().quality === 'low') {
   if (typeof document === 'undefined') return
-  setTimeout(() => { if (waiting.has(name)) arrive(name, drawSurface(name)) }, 0)
+  setTimeout(() => {
+    if (!waiting.has(name)) return
+    const raw = drawSurface(name)
+    arrive(name, half ? halveSurface(raw) : raw)
+  }, 0)
 }
 function hire(): Worker[] {
   if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return []
@@ -87,7 +91,12 @@ function hire(): Worker[] {
     return Array.from({ length: (navigator.hardwareConcurrency ?? 2) >= 4 ? 2 : 1 }, () => {
       const w = new Worker(new URL('./textures.worker.ts', import.meta.url), { type: 'module' })
       w.onmessage = ({ data }: MessageEvent<{ name: SurfaceName; s: Surface }>) => arrive(data.name, data.s)
-      w.onerror = () => { dismissCrew(); crew = []; [...waiting].forEach(drawHere) }
+      w.onerror = () => {
+        dismissCrew()
+        crew = []
+        const half = useGame.getState().quality === 'low'
+        ;[...waiting].forEach((n) => drawHere(n, half))
+      }
       return w
     })
   } catch { return [] }
@@ -104,10 +113,18 @@ export function surface(name: SurfaceName): Live {
   crew ??= hire()
   const half = useGame.getState().quality === 'low'
   if (crew.length) crew[turn++ % crew.length].postMessage({ name, half })
-  else drawHere(name)
+  else drawHere(name, half)
   return s
 }
 /** Resolves once every texture asked for so far is drawn. */
 export const surfacesReady = () => (waiting.size ? new Promise<void>((done) => { settled.push(done) }) : Promise.resolve())
 /** Forgets a texture that was thrown away, so the next one to ask gets a new one. */
-export const forgetSurfaces = () => { dismissCrew(); made.clear() }
+export const forgetSurfaces = () => {
+  if (idleTimer) { clearTimeout(idleTimer); idleTimer = null }
+  dismissCrew()
+  made.clear()
+  waiting.clear()
+  const done = settled
+  settled = []
+  done.forEach((f) => f())
+}

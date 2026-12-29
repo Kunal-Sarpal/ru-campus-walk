@@ -104,7 +104,11 @@ export const useGame = create<State>()(
       version: 2,
       storage: deviceStorage(),
       migrate: (raw, from) => (from < 2 ? moved(raw) : raw),
-      merge: (raw, current) => ({ ...current, ...restore(raw) }),
+      merge: (raw, current) => {
+        const next = restore(raw)
+        const hasSavedQuality = isRecord(raw) && CHOICES.quality!.includes(raw.quality as string)
+        return { ...current, ...next, quality: hasSavedQuality ? next.quality : current.quality }
+      },
       partialize: (g) => Object.fromEntries(Object.keys(saved).map((k) => [k, g[k as keyof Saved]])) as Saved,
     },
   ),

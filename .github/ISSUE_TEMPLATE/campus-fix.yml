@@ -1,0 +1,29 @@
+name: Campus fix
+description: Something in the game doesn't match the real campus
+labels: [campus]
+body:
+  - type: markdown
+    attributes:
+      value: Please describe it in words. Don't post photos of people, private room numbers, or anything about security.
+  - type: input
+    id: place
+    attributes:
+      label: Where is it?
+      placeholder: Block A, floor 2, near the lift
+    validations: { required: true }
+  - type: textarea
+    id: real
+    attributes:
+      label: What is really there?
+      description: Colours, sizes, signs and what is next to it all help.
+    validations: { required: true }
+  - type: textarea
+    id: game
+    attributes:
+      label: What does the game show?
+  - type: dropdown
+    id: sure
+    attributes:
+      label: How sure are you?
+      options: [I have seen it recently, I saw it a while ago, Someone told me]
+    validations: { required: true }

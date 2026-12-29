@@ -1,0 +1,58 @@
+:root {
+  --cream: #f5f0e8;
+  --ink: #1c1815;
+  --brick: #a5523f;
+  --red: #c3202f;
+  --font: "Segoe UI", "Helvetica Neue", system-ui, "Noto Sans Devanagari", "Kohinoor Devanagari", Arial, sans-serif;
+  color-scheme: light;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--cream);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+button, input, select, textarea { font: inherit; }
+
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
+.stage { position: fixed; inset: 0; background: #b9c4c6; }
+.stage canvas { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+.notice {
+  height: 100%;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+.notice > div { max-width: 34rem; }
+.notice h1 { margin: 0 0 0.75rem; font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem); line-height: 1.2; text-wrap: balance; }
+.notice p, .notice ul { margin: 0 0 1rem; }
+.notice ul { padding-left: 1.2rem; }
+.notice button {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.notice button:hover { background: #a81a27; }
+
+/* Less motion, from the device or from Options. No animation at all, rather than a very short one: some end hidden. */
+:root[data-calm] *, :root[data-calm] *::before, :root[data-calm] *::after { animation: none !important; transition: none !important; }
+
+/* Zoomed in with two fingers: let the same fingers zoom out again anywhere. */
+:root[data-zoomed] :is(.stage canvas, .pl-stick-zone, .pl-pad, .ru-throw) { touch-action: pan-x pan-y pinch-zoom !important; }

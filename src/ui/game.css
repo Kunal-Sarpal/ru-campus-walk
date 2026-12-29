@@ -1,0 +1,520 @@
+/* The game's own look, taken from the campus: brick frames, cream stone, jali screens, teal glass and red enamel signs. */
+.ru-ui {
+  --stone: #f1e9d8;
+  --stone-2: #e2d7bf;
+  --brick-dark: #7e3d2e;
+  --teal: #1f6470;
+  --teal-dark: #134850;
+  --lime: #cfd25f;
+  --edge: rgb(28 24 21 / 0.16);
+  --soft: #5b5046;
+  --lift: 0 2px 0 rgb(28 24 21 / 0.22), 0 6px 18px rgb(28 24 21 / 0.22);
+  --jali: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath fill='%23a5523f' fill-rule='evenodd' d='M14 2l3.5 8.5L26 14l-8.5 3.5L14 26l-3.5-8.5L2 14l8.5-3.5zM0 0h5L0 5zM28 0v5l-5-5zM0 28v-5l5 5zM28 28h-5l5-5z'/%3E%3C/svg%3E");
+  --top: max(12px, env(safe-area-inset-top));
+  --right: max(12px, env(safe-area-inset-right));
+  --bottom: max(12px, env(safe-area-inset-bottom));
+  --left: max(12px, env(safe-area-inset-left));
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  color: var(--ink);
+  font-size: 16px;
+}
+.ru-ui button, .ru-ui input, .ru-ui summary, .ru-ui label, .ru-ui a { pointer-events: auto; }
+.ru-ui button { color: inherit; cursor: pointer; border-radius: 4px; -webkit-tap-highlight-color: transparent; }
+.ru-ui button:disabled { cursor: default; }
+.ru-ui h1, .ru-ui h2, .ru-ui h3, .ru-ui p, .ru-ui ul, .ru-ui dl, .ru-ui dd { margin: 0; }
+.ru-ui ul { padding: 0; list-style: none; }
+.ru-ui :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.ru-icon { width: 24px; height: 24px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ru-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ru-ui kbd { font: 700 12px/1 var(--font); min-width: 24px; padding: 6px 7px; border-radius: 4px; background: var(--ink); color: #fff; text-align: center; }
+
+/* ---------------------------------------------------------------- walking around */
+.ru-hud { position: absolute; inset: 0; }
+.ru-left { position: absolute; top: var(--top); left: var(--left); width: min(372px, calc(100vw - 148px - var(--left) - var(--right))); display: grid; gap: 6px; justify-items: start; }
+.ru-sign {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 12px 9px 10px;
+  text-align: left;
+  color: #fff !important;
+  background: var(--red);
+  border: 0;
+  outline: 1.5px solid rgb(255 255 255 / 0.85);
+  outline-offset: -5px;
+  box-shadow: var(--lift);
+}
+.ru-ui .ru-sign:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.ru-sign:hover { background: #ad1b29; }
+.ru-sign-text { animation: ru-swap 0.35s ease-out; }
+.ru-sign[data-idle] { background: var(--teal); }
+.ru-sign[data-idle]:hover { background: var(--teal-dark); }
+.ru-sign-arrow { display: grid; justify-items: center; width: 46px; padding-left: 4px; }
+.ru-sign-arrow > span:first-child { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; color: var(--red); }
+.ru-sign[data-idle] .ru-sign-arrow > span:first-child { color: var(--teal); }
+.ru-sign-arrow .ru-icon { width: 25px; height: 25px; }
+.ru-sign-far { font-size: 13px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ru-sign-far:empty { display: none; }
+.ru-sign-text { display: grid; gap: 1px; min-width: 0; }
+.ru-sign-text small { font-size: 13px; line-height: 1.25; opacity: 0.94; }
+.ru-sign-text strong { font-size: 16px; line-height: 1.25; font-weight: 650; text-wrap: pretty; }
+.ru-sign-text em { font-style: normal; font-size: 13px; line-height: 1.3; margin-top: 3px; padding-top: 3px; border-top: 1px solid rgb(255 255 255 / 0.45); }
+.ru-place {
+  max-width: 100%;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 8px;
+  align-items: baseline;
+  align-content: center;
+  justify-content: start;
+  padding: 4px 12px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.3;
+  background: var(--stone);
+  border: 0;
+  border-left: 6px solid var(--brick);
+  box-shadow: var(--lift);
+}
+.ru-place:hover { background: #fff; }
+.ru-place b { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ru-place i { grid-column: 1 / -1; font-style: normal; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ru-place .ru-guess { grid-column: 1 / -1; justify-self: start; margin: 1px 0 3px; }
+.ru-right { position: absolute; top: var(--top); right: var(--right); display: grid; gap: 8px; justify-items: end; }
+.ru-mini { position: relative; padding: 0; border: 5px solid var(--brick); background: var(--stone-2); box-shadow: var(--lift); overflow: hidden; line-height: 0; }
+.ru-mini:hover { border-color: var(--red); }
+.ru-mini canvas { display: block; }
+.ru-mini kbd { position: absolute; left: 3px; bottom: 3px; padding: 4px 5px; min-width: 0; font-size: 11px; }
+.ru-keys { display: flex; gap: 8px; }
+.ru-key { position: relative; width: 55px; height: 48px; display: grid; place-items: center; padding: 0; background: var(--stone); border: 0; box-shadow: var(--lift); }
+.ru-key:hover { background: #fff; }
+.ru-key[style]::after { content: ''; position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: var(--red); transform: scaleX(var(--p)); transform-origin: left; border-radius: 0 0 0 4px; }
+.ru-key b { position: absolute; top: -6px; right: -4px; min-width: 21px; padding: 0 5px; border-radius: 11px; background: var(--red); color: #fff; font-size: 13px; line-height: 21px; }
+.ru-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bottom) + 28px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 16px 9px 10px;
+  max-width: min(420px, 90vw);
+  font-weight: 600;
+  background: var(--stone);
+  border-radius: 4px;
+  border-bottom: 4px solid var(--brick);
+  box-shadow: var(--lift);
+}
+.ru-prompt[data-touch] { padding: 7px 14px; font-size: 15px; }
+.ru-toasts { position: absolute; left: 50%; top: calc(var(--top) + 4px); transform: translateX(-50%); width: min(400px, calc(100vw - 24px)); z-index: 3; }
+.ru-toasts ul { display: grid; gap: 8px; }
+.ru-toasts button { margin-top: 8px; pointer-events: auto; }
+.ru-toasts li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  background: var(--stone);
+  border-radius: 4px;
+  border-left: 8px solid var(--brick);
+  box-shadow: var(--lift);
+  animation: ru-drop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.ru-toasts li[data-kind='quest'] { border-left-color: var(--red); }
+.ru-toasts li[data-kind='badge'] { border-left-color: var(--teal); }
+.ru-toasts li[data-kind='find'] { border-left-color: #d9a13a; }
+.ru-toasts strong { display: block; font-size: 15px; line-height: 1.3; }
+.ru-toasts .ru-guess { margin: 2px 0 1px; }
+.ru-toasts small { display: block; font-size: 14px; line-height: 1.35; color: var(--soft); }
+.ru-toasts b { font-size: 15px; white-space: nowrap; color: var(--red); }
+@keyframes ru-drop { from { opacity: 0; transform: translateY(-14px); } }
+
+/* Small windows: the toasts would cover the quest sign. */
+@media (min-width: 900px) and (max-width: 1180px) {
+  .ru-toasts { left: calc(50% + 100px); }
+}
+
+/* Phones: toasts sit under the sign, the prompt sits above the action buttons. */
+@media (max-width: 899px) {
+  .ru-toasts { top: calc(var(--top) + 176px); left: var(--left); transform: none; width: min(300px, calc(100vw - 24px)); }
+}
+@media (max-width: 899px) and (min-height: 481px) {
+  .ru-prompt[data-touch] { left: auto; right: calc(18px + env(safe-area-inset-right)); bottom: calc(266px + env(safe-area-inset-bottom)); transform: none; max-width: 220px; text-align: right; }
+}
+@media (max-height: 480px) {
+  .ru-left { width: min(320px, calc(100vw - 200px - var(--left) - var(--right))); }
+  .ru-sign { padding: 6px 10px 6px 8px; gap: 8px; }
+  .ru-sign-text strong { font-size: 15px; }
+  .ru-right { grid-auto-flow: column; }
+  .ru-keys { flex-direction: column; order: -1; gap: 6px; }
+  .ru-key { width: 48px; height: 46px; }
+  .ru-toasts { top: calc(var(--top) + 100px); left: 50%; transform: translateX(-50%); width: 240px; }
+  .ru-prompt { bottom: calc(var(--bottom) + 4px); }
+  .ru-prompt[data-touch] { max-width: calc(100vw - 480px); left: calc(50% + 40px); }
+}
+
+/* ---------------------------------------------------------------- panels */
+.ru-modal { color: var(--ink); padding: 0; border: 0; background: none; max-width: none; max-height: none; pointer-events: auto; overscroll-behavior: contain; }
+.ru-modal::backdrop { background: rgb(40 22 16 / 0.42); }
+.ru-panel { width: min(720px, calc(100vw - 24px)); height: min(760px, calc(100dvh - 24px)); margin: auto; }
+.ru-panel-in {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--stone);
+  border: 8px solid var(--brick);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--brick-dark), 0 18px 50px rgb(28 12 8 / 0.45);
+  overflow: hidden;
+}
+.ru-order, .ru-rest, .ru-finale, .ru-lift, .ru-rally, .ru-jaligame, .ru-quiz { height: fit-content; max-height: calc(100dvh - 24px); width: min(520px, calc(100vw - 24px)); }
+.ru-order .ru-panel-in, .ru-rest .ru-panel-in, .ru-finale .ru-panel-in, .ru-lift .ru-panel-in, .ru-rally .ru-panel-in, .ru-jaligame .ru-panel-in, .ru-quiz .ru-panel-in { max-height: calc(100dvh - 24px); }
+.ru-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 8px 8px 18px;
+  min-height: 60px;
+  background: var(--stone-2);
+}
+.ru-head::after { content: ''; order: 9; flex: 0 0 calc(100% + 26px); height: 14px; margin: 0 -8px -8px -18px; background: var(--jali) center / 14px, #eadfc8; }
+.ru-head h2 { flex: 1; font-size: 22px; line-height: 1.2; font-weight: 700; }
+.ru-level { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.ru-close { width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; border: 0; background: var(--red); color: #fff !important; }
+.ru-close:hover { background: #a01724; }
+.ru-body { overflow: auto; overscroll-behavior: contain; padding: 18px; -webkit-overflow-scrolling: touch; }
+.ru-body h3 { font-size: 17px; line-height: 1.3; margin: 0 0 8px; }
+.ru-body section + section, .ru-body h3:not(:first-child) { margin-top: 26px; }
+.ru-lead, .ru-hint { color: var(--soft); font-size: 15px; }
+.ru-big { font-size: 18px; line-height: 1.45; text-wrap: pretty; }
+.ru-btn { min-height: 44px; padding: 8px 16px; font-weight: 600; background: #fff; border: 2px solid var(--brick); }
+.ru-btn:hover:not(:disabled) { background: var(--stone-2); }
+.ru-btn.ru-strong, .ru-btn.ru-danger { background: var(--red); border-color: var(--red); color: #fff !important; }
+.ru-btn.ru-strong:hover:not(:disabled), .ru-btn.ru-danger:hover { background: #a01724; border-color: #a01724; }
+.ru-btn:disabled { opacity: 0.5; }
+.ru-meter { height: 12px; margin: 6px 0; background: #fff; border: 2px solid var(--brick); border-radius: 3px; overflow: hidden; }
+.ru-meter i { display: block; height: 100%; background: var(--red); transform-origin: left; }
+.ru-guess { display: inline-block; padding: 1px 8px; font-size: 13px; line-height: 1.5; font-weight: 600; color: #5a3b00; background: #f4dfa4; border-radius: 3px; }
+.ru-been { font-size: 13px; color: var(--teal-dark); font-weight: 600; }
+
+.ru-replies { display: grid; gap: 8px; margin-top: 14px; }
+.ru-replies button { min-height: 48px; padding: 9px 16px; text-align: left; font-weight: 600; line-height: 1.35; background: #fff; border: 2px solid var(--brick); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ru-replies button:hover { background: var(--stone-2); }
+.ru-replies button[data-strong] { background: var(--red); border-color: var(--red); color: #fff; }
+.ru-replies button[data-strong]:hover { background: #a01724; }
+.ru-replies small { font-size: 14px; font-weight: 500; opacity: 0.85; }
+
+/* ---------------------------------------------------------------- talking */
+.ru-talk, .ru-sheet { width: min(640px, calc(100vw - 24px)); margin: auto auto calc(var(--bottom, 12px) + 12px); max-height: calc(100dvh - 24px); overflow: auto; }
+.ru-talk::backdrop, .ru-sheet::backdrop { background: linear-gradient(to top, rgb(40 22 16 / 0.5), transparent 55%); }
+.ru-talk-in, .ru-sheet { background: var(--stone); border-radius: 4px; }
+.ru-talk-in { padding: 16px 20px 18px; border-top: 10px solid var(--brick); }
+.ru-talk header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 6px; }
+.ru-talk h2 { font-size: 20px; line-height: 1.3; color: var(--red); }
+.ru-talk header span { font-size: 14px; color: var(--soft); }
+.ru-talk p { font-size: 18px; line-height: 1.45; min-height: 2.9em; text-wrap: pretty; }
+.ru-sheet { padding: 18px 20px 20px; border-top: 10px solid var(--brick); }
+.ru-sheet h2 { font-size: 24px; line-height: 1.25; margin-bottom: 6px; }
+.ru-sheet p + p { margin-top: 8px; }
+.ru-score { font-size: 34px; font-weight: 700; line-height: 1.2; color: var(--red); }
+
+/* ---------------------------------------------------------------- start: a piece of the front facade */
+.ru-start { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; pointer-events: auto; display: flex; padding: var(--top) var(--right) var(--bottom) var(--left); }
+.ru-facade {
+  margin: auto auto auto clamp(0px, 4vw, 72px);
+  width: min(480px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px;
+  background: var(--brick);
+  background-image: repeating-linear-gradient(0deg, rgb(60 20 10 / 0.16) 0 1.5px, transparent 1.5px 9px);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--brick-dark), 0 22px 60px rgb(28 12 8 / 0.5);
+}
+.ru-facade > * { grid-column: 1 / -1; }
+.ru-title { padding: 20px 20px 18px; background: var(--stone); }
+.ru-title h1 { font-size: clamp(28px, 7.4vw, 42px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 750; color: var(--red); text-wrap: balance; }
+.ru-title p { margin-top: 8px; font-size: 17px; line-height: 1.4; }
+.ru-jali { height: 28px; background: var(--jali) center / 28px, var(--stone-2); }
+.ru-way { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; min-height: 62px; padding: 10px 14px 10px 20px; text-align: left; border: 0; border-radius: 0 !important; background: var(--teal); color: #fff !important; }
+.ru-way:hover:not(:disabled) { background: var(--teal-dark); }
+.ru-way strong { font-size: 19px; line-height: 1.25; }
+.ru-way span { grid-row: 2; font-size: 15px; line-height: 1.35; }
+.ru-way .ru-icon { grid-row: 1 / 3; grid-column: 2; }
+.ru-way:disabled { background: #6e767d; }
+.ru-way-main { background: var(--red); min-height: 72px; }
+.ru-way-main:hover:not(:disabled) { background: #a01724; }
+.ru-ui .ru-way:focus-visible, .ru-ui .ru-fold summary:focus-visible { outline-offset: -5px; outline-color: #fff; box-shadow: none; }
+.ru-ui .ru-fold summary:focus-visible { outline-color: var(--ink); }
+.ru-fold { background: var(--stone); }
+.ru-fold:not([open]) { grid-column: auto; }
+.ru-facade:has(.ru-fold[open]) .ru-fold { grid-column: 1 / -1; }
+.ru-fold summary { min-height: 48px; padding: 12px 20px; font-weight: 650; line-height: 24px; cursor: pointer; }
+.ru-fold > :not(summary) { padding: 0 20px 18px; }
+.ru-foot { padding: 12px 20px; background: var(--stone); font-size: 14px; line-height: 1.45; }
+.ru-foot a { display: inline-block; padding: 12px 0; margin-bottom: -12px; color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.ru-link, .ru-start .ru-erase button { min-height: 44px; padding: 0 2px; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.ru-start .ru-erase button { margin-right: 12px; }
+
+.ru-look { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+.ru-look svg { width: 70px; height: auto; }
+.ru-swatches { border: 0; padding: 0; margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; }
+.ru-swatches legend { float: left; width: 78px; font-size: 15px; line-height: 44px; }
+.ru-swatches label { position: relative; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+.ru-swatches input, .ru-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ru-swatches span { width: 28px; height: 28px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.3); }
+.ru-swatches input:checked + span { outline: 3px solid var(--red); outline-offset: 2px; }
+.ru-swatches input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ru-controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 20px; font-size: 15px; }
+.ru-controls div { display: grid; grid-template-columns: 108px 1fr; gap: 10px; align-items: baseline; }
+.ru-controls dt { font-weight: 700; }
+
+/* ---------------------------------------------------------------- journal */
+.ru-tabs { position: sticky; top: -18px; z-index: 1; display: flex; gap: 4px; margin: -18px -18px 18px; padding: 10px 18px 0; background: var(--stone); border-bottom: 2px solid var(--brick); }
+.ru-tabs button { flex: 1; min-height: 44px; padding: 0 6px; font-weight: 650; border: 0; border-radius: 4px 4px 0 0; background: var(--stone-2); }
+.ru-tabs button[aria-selected='true'] { background: var(--brick); color: #fff; }
+.ru-quests { display: grid; gap: 12px; }
+.ru-quest { padding: 14px 16px; background: #fff; border-left: 8px solid var(--stone-2); border-radius: 4px; }
+.ru-quest[data-state='on'] { border-left-color: var(--red); }
+.ru-quest[data-state='open'] { border-left-color: var(--brick); }
+.ru-quest[data-state='done'] { border-left-color: var(--teal); background: #f8f4ea; }
+.ru-quest h3 { margin: 0 0 4px; }
+.ru-quest p { font-size: 15px; line-height: 1.45; }
+.ru-quest div { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.ru-quest small { font-size: 14px; color: var(--soft); }
+.ru-on { color: var(--red); font-size: 15px; }
+.ru-tokens { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.ru-tokens li { padding: 14px; background: #fff; border-radius: 4px; display: grid; gap: 2px; font-size: 15px; }
+.ru-tokens i { width: 34px; height: 34px; border-radius: 50%; border: 3px dashed var(--brick); margin-bottom: 4px; }
+.ru-tokens [data-have] i { border: 3px solid var(--ink); }
+.ru-tokens small { font-size: 14px; line-height: 1.4; color: var(--soft); }
+.ru-finds { columns: 2 220px; font-size: 15px; }
+.ru-finds li { display: flex; gap: 10px; align-items: center; padding: 5px 0; break-inside: avoid; color: var(--soft); }
+.ru-finds li[data-have] { color: var(--ink); font-weight: 600; }
+.ru-finds i { flex: none; width: 16px; height: 16px; border: 2px solid var(--brick); }
+.ru-finds i[data-kind='kulhad'] { border-radius: 2px 2px 6px 6px; }
+.ru-finds [data-have] i { background: var(--red); border-color: var(--red); }
+.ru-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ru-badges li { padding: 14px 12px; display: grid; justify-items: start; align-content: start; gap: 3px; background: var(--stone-2); border-radius: 4px; color: var(--soft); }
+.ru-badges li[data-have] { background: var(--red); color: #fff; }
+.ru-badges svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ru-badges strong { font-size: 15px; line-height: 1.3; }
+.ru-badges small { font-size: 14px; line-height: 1.35; }
+.ru-stats { margin-top: 26px !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 24px; }
+.ru-stats div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--edge); }
+.ru-stats dd { font-weight: 700; }
+
+/* ---------------------------------------------------------------- map */
+.ru-map { width: min(1040px, calc(100vw - 24px)); height: calc(100dvh - 24px); max-height: 900px; }
+.ru-map .ru-body { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); padding: 0; overflow: hidden; }
+.ru-map-art { grid-row: 1 / 3; height: 100%; min-height: 0; background: #e4dcc6; border-right: 2px solid var(--brick); display: grid; place-items: center; container-type: size; width: min(52vw, calc((100dvh - 100px) * 0.55), 445px); }
+.ru-map-art > div { position: relative; aspect-ratio: 204 / 372; width: min(100cqw, calc(100cqh * 204 / 372)); }
+.ru-map-art canvas { width: 100%; height: 100%; display: block; }
+.ru-map-art > div { cursor: pointer; touch-action: manipulation; }
+.ru-ui .ru-pin { pointer-events: none; }
+.ru-pin { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.ru-pin i { width: 18px; height: 18px; border-radius: 3px; transform: rotate(45deg); background: var(--red); border: 2.5px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.5); }
+.ru-pin[data-new] i { background: var(--teal); }
+.ru-pin span { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); padding: 3px 9px; font-size: 14px; font-weight: 600; white-space: nowrap; background: var(--ink); color: #fff; border-radius: 3px; opacity: 0; pointer-events: none; z-index: 2; }
+.ru-pin[data-side='left'] span { left: -4px; transform: none; }
+.ru-pin[data-side='right'] span { left: auto; right: -4px; transform: none; }
+.ru-pin:focus-visible, .ru-pin[data-hot] { z-index: 3; }
+.ru-pin:focus-visible span, .ru-pin[data-hot] span { opacity: 1; }
+.ru-pin[data-hot] i { outline: 3px solid var(--ink); }
+.ru-me { position: absolute; width: 0; height: 0; border: 9px solid transparent; border-top: 0; border-bottom: 22px solid var(--ink); filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); pointer-events: none; }
+.ru-goal { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; border: 4px solid var(--red); background: rgb(255 255 255 / 0.55); pointer-events: none; }
+.ru-map-pick { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 60px; padding: 8px 8px 8px 18px; background: var(--stone-2); border-bottom: 2px solid var(--brick); }
+.ru-map-pick p { line-height: 1.3; }
+.ru-map-pick strong { font-size: 17px; margin-right: 6px; }
+.ru-map-pick .ru-btn { flex: none; }
+.ru-map-list { overflow: auto; overscroll-behavior: contain; padding: 16px 18px; }
+.ru-map-list section { margin-top: 18px; }
+.ru-map-list h3 { position: sticky; top: -16px; margin: 0; padding: 8px 0; background: var(--stone); z-index: 1; }
+.ru-stop { width: 100%; min-height: 48px; padding: 9px 12px; text-align: left; display: grid; gap: 1px; background: #fff; border: 0; border-left: 5px solid var(--stone-2); margin-bottom: 6px; }
+.ru-stop:hover { border-left-color: var(--red); }
+.ru-stop strong { font-size: 16px; line-height: 1.35; }
+.ru-stop small { font-size: 14px; line-height: 1.4; color: var(--soft); }
+.ru-tags { display: flex; gap: 10px; align-items: center; }
+.ru-tags:not(:empty) { margin-top: 4px; }
+@media (max-width: 699px) {
+  .ru-map .ru-body { display: block; overflow: auto; }
+  .ru-map-art { width: 100%; height: min(64dvh, 540px); border: 0; border-bottom: 2px solid var(--brick); }
+  .ru-map-pick { position: sticky; top: 0; z-index: 4; }
+  .ru-map-list { overflow: visible; }
+  .ru-map-list h3 { position: static; }
+}
+
+/* ---------------------------------------------------------------- options */
+.ru-time { display: flex; align-items: baseline; gap: 12px; }
+.ru-time b { font-size: 26px; font-variant-numeric: tabular-nums; }
+.ru-options input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--red); cursor: pointer; display: block; }
+.ru-day { position: relative; height: 34px; margin-bottom: 8px; background: #39424f; border-radius: 3px; overflow: hidden; }
+.ru-day button { position: absolute; top: 0; height: 34px; min-width: 0; padding: 0 2px; border: 0; border-right: 2px solid var(--stone); border-radius: 0; background: var(--stone-2); font-size: 12px; letter-spacing: -0.01em; overflow: hidden; white-space: nowrap; }
+.ru-day button:nth-child(odd) { background: #ecc9a6; }
+.ru-choice { border: 0; padding: 0; margin: 16px 0 0; }
+.ru-choice legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.ru-choice > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.ru-choice label { position: relative; min-height: 44px; padding: 9px 15px; display: grid; place-items: center; background: #fff; border: 2px solid var(--stone-2); border-radius: 4px; line-height: 1.3; }
+.ru-choice label:hover { border-color: var(--brick); }
+.ru-choice label[data-on] { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
+.ru-choice label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ru-choice p { margin-top: 6px; font-size: 14px; color: var(--soft); }
+.ru-credits p + p { margin-top: 8px; }
+.ru-credits a { color: var(--teal-dark); font-weight: 600; }
+.ru-options section:last-child { display: flex; flex-wrap: wrap; gap: 10px; }
+.ru-options section:last-child h3, .ru-options .ru-erase { flex-basis: 100%; }
+.ru-options .ru-erase { padding: 14px; background: #fff; border-left: 8px solid var(--red); display: grid; gap: 10px; justify-items: start; }
+
+/* ---------------------------------------------------------------- lift, order, rest */
+/* Long lists fade out where there is more below, and the fade goes away at the end of the scroll. */
+.ru-lift .ru-body, .ru-order .ru-body, .ru-rest .ru-body, .ru-map-list {
+  background: linear-gradient(var(--stone) 40%, transparent) top / 100% 44px local, linear-gradient(transparent, var(--stone) 60%) bottom / 100% 44px local,
+    linear-gradient(rgb(60 30 18 / 0.32), transparent) top / 100% 14px scroll, linear-gradient(transparent, rgb(60 30 18 / 0.32)) bottom / 100% 14px scroll;
+  background-repeat: no-repeat;
+}
+/* What a panel is for stays in reach while its list scrolls behind. */
+.ru-dock { position: sticky; bottom: -18px; margin: 0 -18px -18px; padding: 10px 18px 14px; background: linear-gradient(transparent, var(--stone) 12px); }
+.ru-lift ul { display: grid; gap: 8px; }
+.ru-lift li button { width: 100%; min-height: 60px; display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: center; text-align: left; padding: 6px 14px 6px 6px; background: #fff; border: 2px solid var(--stone-2); }
+.ru-lift li button:hover { border-color: var(--brick); }
+.ru-lift li b { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; font-size: 20px; background: #c8cccf; box-shadow: inset 0 0 0 3px #8f959a; }
+.ru-lift li button[aria-current] b { background: var(--red); color: #fff; box-shadow: none; }
+.ru-lift li span { font-weight: 600; line-height: 1.35; }
+.ru-lift li small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
+.ru-order li { display: grid; grid-template-columns: 1fr 44px 30px 44px; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--edge); }
+.ru-order li small { display: block; font-size: 14px; color: var(--soft); }
+.ru-order li button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: #fff; border: 2px solid var(--brick); }
+.ru-order li button:disabled { opacity: 0.35; }
+.ru-order output { text-align: center; font-size: 19px; font-weight: 700; }
+.ru-order .ru-strong { width: 100%; }
+.ru-no { margin-bottom: 10px !important; padding: 10px 14px; background: #fff; border-left: 8px solid var(--red); }
+.ru-finale p { margin-bottom: 14px; }
+.ru-finale .ru-btn { margin: 4px 6px 0 0; }
+
+/* ---------------------------------------------------------------- a room that is still loading */
+.ru-opening { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; text-align: center; background: var(--jali) center / 56px, var(--stone-2); animation: ru-open 0.16s both; }
+@keyframes ru-open { from { opacity: 0; } }
+.ru-opening > div { padding: 18px 28px 20px; background: var(--stone); border: 8px solid var(--brick); border-radius: 4px; }
+.ru-opening h2 { font-size: 22px; line-height: 1.3; }
+
+/* ---------------------------------------------------------------- time card: two jali shutters */
+.ru-card { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; text-align: center; pointer-events: auto; animation: ru-fade 2.6s both; }
+.ru-card::before, .ru-card::after { content: ''; position: absolute; top: 0; bottom: 0; width: 50.5%; background: var(--jali) center / 56px, var(--stone-2); }
+.ru-card::before { left: 0; border-right: 6px solid var(--brick); animation: ru-shut-l 2.6s both; }
+.ru-card::after { right: 0; border-left: 6px solid var(--brick); animation: ru-shut-r 2.6s both; }
+.ru-card > div { position: relative; z-index: 1; max-width: min(460px, 86vw); padding: 22px 30px 24px; background: var(--stone); border: 8px solid var(--brick); border-radius: 4px; }
+.ru-card b { font-size: 34px; line-height: 1.1; color: var(--red); font-variant-numeric: tabular-nums; }
+.ru-card h2 { font-size: 22px; line-height: 1.3; }
+.ru-card p { margin-top: 6px; }
+@keyframes ru-fade { 0% { opacity: 0; } 8%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ru-shut-l { 0% { transform: translateX(-100%); } 14%, 100% { transform: none; } }
+@keyframes ru-shut-r { 0% { transform: translateX(100%); } 14%, 100% { transform: none; } }
+
+/* ---------------------------------------------------------------- tour */
+.ru-tour { position: absolute; left: 50%; bottom: calc(var(--bottom) + 10px); transform: translateX(-50%); width: min(680px, calc(100vw - 24px)); padding: 16px 18px; background: var(--stone); border-top: 10px solid var(--brick); border-radius: 4px; box-shadow: var(--lift); pointer-events: auto; }
+.ru-tour h2 { font-size: 21px; line-height: 1.3; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.ru-tour p { margin-top: 4px; line-height: 1.45; min-height: 2.9em; }
+.ru-tour-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.ru-tour-bar button, .ru-tour-bar span { flex: none; }
+.ru-tour-bar .ru-btn { padding-inline: 12px; }
+.ru-tour-bar button:not(.ru-btn) { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: #fff; border: 2px solid var(--brick); }
+.ru-tour-bar button:disabled { opacity: 0.35; }
+.ru-tour-bar span { margin: 0 auto 0 6px; font-size: 15px; color: var(--soft); }
+
+/* ---------------------------------------------------------------- mini-games */
+.ru-throw { position: absolute; inset: 0; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.ru-ui .ru-throw:focus-visible { outline: none; box-shadow: none; }
+.ru-throw-top { position: absolute; top: var(--top); left: var(--left); right: var(--right); margin: 0 auto; max-width: 560px; display: flex; align-items: center; gap: 14px; padding: 6px 6px 6px 16px; background: var(--stone); border-radius: 4px; border-bottom: 5px solid var(--brick); box-shadow: var(--lift); }
+.ru-throw-top b { font-size: 26px; line-height: 1; color: var(--red); }
+.ru-throw-top p:first-child { white-space: nowrap; line-height: 1.2; }
+.ru-throw-top p:first-child span { display: block; font-size: 14px; color: var(--soft); }
+.ru-throw-top p[role] { flex: 1; text-align: center; font-weight: 600; line-height: 1.3; }
+.ru-power { position: absolute; left: 50%; bottom: calc(var(--bottom) + 26px); width: min(420px, 78vw); height: 26px; transform: translateX(-50%); background: var(--stone); border: 5px solid var(--brick); border-radius: 4px; overflow: hidden; box-shadow: var(--lift); }
+.ru-power i { display: block; height: 100%; background: linear-gradient(90deg, #d9a13a, var(--red)); transform: scaleX(0); transform-origin: left; }
+.ru-power[data-mark]::after { content: ''; position: absolute; top: 0; bottom: 0; left: 44%; width: 12%; background: rgb(31 100 112 / 0.45); border: solid var(--teal-dark); border-width: 0 3px; }
+.ru-say { min-height: 1.6em; font-weight: 600; margin-bottom: 10px !important; }
+.ru-say b { color: var(--red); font-size: 24px; margin-right: 6px; }
+.ru-rally { width: min(680px, calc(100vw - 24px)); }
+.ru-rally canvas { width: 100%; height: min(300px, 44dvh); display: block; border-radius: 3px; touch-action: none; cursor: pointer; }
+.ru-rally .ru-btn { width: 100%; min-height: 56px; margin-top: 12px; }
+.ru-jaligame { width: min(460px, calc(100vw - 24px)); }
+.ru-stones { display: grid; gap: 2px; padding: 8px; background: var(--brick); border-radius: 3px; width: min(100%, calc(100dvh - 250px)); margin: 0 auto 12px; }
+.ru-stones button { padding: 0; border: 0; border-radius: 0; aspect-ratio: 1; min-width: 44px; background: #164f59; overflow: hidden; }
+.ru-stones button[data-bad] { background: #5b8f97; }
+.ru-stones button:hover { filter: brightness(1.12); }
+.ru-stones svg { display: block; width: 100%; height: 100%; transition: transform 0.18s ease-out; }
+.ru-stones path { fill: none; stroke: #efe2c6; stroke-width: 19; }
+.ru-stones .ru-core { fill: #efe2c6; stroke: #cbb890; stroke-width: 2.5; }
+.ru-stones[data-solved] { gap: 0; }
+.ru-stones[data-solved] button { background: #e9a53a; }
+.ru-quiz .ru-replies button { justify-content: flex-start; }
+.ru-quiz .ru-replies [data-right] { background: #dfe8b0; border-color: #4f5d16; }
+.ru-quiz .ru-replies [data-right]::after { content: 'Right answer'; margin-left: auto; font-size: 14px; }
+.ru-quiz .ru-replies [data-wrong] { background: #f3cfc7; }
+.ru-quiz .ru-replies [data-wrong]::after { content: 'Your pick'; margin-left: auto; font-size: 14px; }
+.ru-after { min-height: 118px; margin-top: 14px; display: grid; gap: 10px; align-content: start; justify-items: start; }
+
+@media (max-height: 480px) and (min-width: 800px) {
+  .ru-toasts { top: var(--top); left: calc(var(--left) + 332px); transform: none; width: calc(100vw - 344px - 184px - var(--left) - var(--right)); max-width: 320px; }
+}
+@media (max-height: 480px) {
+  .ru-panel { height: calc(100dvh - 12px); max-height: none; }
+  .ru-panel-in { border-width: 5px; }
+  .ru-head { min-height: 48px; padding: 2px 4px 2px 14px; }
+  .ru-body { padding: 12px 14px; }
+  .ru-dock { bottom: -12px; margin: 0 -14px -12px; padding: 10px 14px 8px; }
+  .ru-map-pick { min-height: 52px; padding-block: 3px; }
+  /* Two columns, so that a whole list fits without scrolling. */
+  .ru-order, .ru-rest, .ru-lift, .ru-finale { height: fit-content; max-height: calc(100dvh - 12px); }
+  .ru-order, .ru-rest, .ru-lift { width: min(760px, calc(100vw - 24px)); }
+  .ru-order ul, .ru-lift ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+  .ru-lift li button { min-height: 52px; }
+  .ru-rest .ru-replies { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+  .ru-tabs { margin: -12px -14px 14px; padding: 6px 14px 0; top: -12px; }
+  .ru-talk p, .ru-tour p { min-height: 0; font-size: 16px; }
+  .ru-talk .ru-replies, .ru-sheet .ru-replies { grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .ru-tour { padding: 10px 14px; border-top-width: 6px; }
+  .ru-tour-bar { margin-top: 6px; }
+  .ru-facade { width: min(620px, 100%); }
+  .ru-start .ru-way:not(.ru-way-main) { grid-column: auto; }
+  .ru-facade { gap: 6px; }
+  .ru-facade .ru-jali { display: none; }
+  .ru-title { padding: 9px 18px; }
+  .ru-title h1 { font-size: 26px; }
+  .ru-title p { margin-top: 2px; font-size: 15px; }
+  .ru-way, .ru-way-main { min-height: 56px; padding-block: 6px; }
+  .ru-foot { padding-block: 6px; }
+  .ru-stones { width: max(196px, calc(100dvh - 152px)); margin-bottom: 0; }
+  .ru-jaligame .ru-hint { display: none; }
+  .ru-say { margin-bottom: 6px !important; }
+  .ru-rally canvas { height: calc(100dvh - 222px); min-height: 90px; }
+  .ru-rally .ru-btn { min-height: 48px; margin-top: 8px; }
+  .ru-quiz { width: min(680px, calc(100vw - 24px)); }
+  .ru-quiz .ru-replies { grid-template-columns: 1fr 1fr; }
+  .ru-after { min-height: 92px; }
+}
+@keyframes ru-swap { from { filter: brightness(1.6); transform: translateX(-10px); } }
+@media (max-width: 480px) {
+  .ru-day button { font-size: 0; }
+  .ru-body { padding: 14px; }
+  .ru-dock { bottom: -14px; margin: 0 -14px -14px; padding: 10px 14px 12px; }
+  .ru-tabs { margin: -14px -14px 14px; padding: 8px 14px 0; top: -14px; }
+  .ru-facade { margin: auto auto 0; }
+  .ru-start { padding-top: 24vh; }
+  .ru-hud .ru-sign-text small { display: none; }
+  .ru-look { grid-template-columns: 1fr; }
+  .ru-swatches legend { float: none; line-height: 1.4; }
+  .ru-swatches label { margin-left: -4px; margin-right: 4px; }
+  .ru-look svg { display: none; }
+  .ru-controls div { grid-template-columns: 116px 1fr; }
+}

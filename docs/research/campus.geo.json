@@ -1,0 +1,4742 @@
+{
+ "origin": {
+  "lat": 28.984,
+  "lon": 77.0906
+ },
+ "axes": "x=east metres, z=south metres",
+ "meta": {
+  "generated": "2026-12-29",
+  "projection": "Local tangent plane, WGS84 radii at the origin",
+  "metresPerDegree": {
+   "lat": 110835.5,
+   "lon": 97453.91
+  },
+  "attribution": "Contains data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0 - https://www.openstreetmap.org/copyright",
+  "imagery": "Traced with reference to Esri World Imagery (Vantor/Maxar) and Copernicus Sentinel-2; no imagery included",
+  "notes": "floors and heightM are INFERRED from shadows and roof displacement, never surveyed. zone separates campus from surroundings."
+ },
+ "boundary": [
+  [
+   -107.5,
+   -173
+  ],
+  [
+   119,
+   -173
+  ],
+  [
+   117,
+   -22
+  ],
+  [
+   114.5,
+   60
+  ],
+  [
+   113,
+   168
+  ],
+  [
+   113,
+   253
+  ],
+  [
+   -113,
+   253
+  ],
+  [
+   -113,
+   190
+  ],
+  [
+   -77,
+   184
+  ],
+  [
+   -77,
+   -6
+  ],
+  [
+   -107.5,
+   -6
+  ]
+ ],
+ "boundarySource": "Wall lines traced from imagery, plus the southern parcel (parking, lawn, two blocks) whose ownership is inferred. boundaryOSM is the unedited OSM outline.",
+ "boundaryOSM": [
+  [
+   -114.1,
+   -181.5
+  ],
+  [
+   117.5,
+   -173.4
+  ],
+  [
+   113.8,
+   190.1
+  ],
+  [
+   -76.2,
+   183.2
+  ],
+  [
+   -76.8,
+   -4.5
+  ],
+  [
+   -109.6,
+   -6.4
+  ]
+ ],
+ "gates": [
+  {
+   "id": "main-gate",
+   "position": [
+    46.5,
+    168
+   ],
+   "source": "OSM node 12281701118 + imagery",
+   "name": "Gate 2",
+   "nameSource": "Student answer"
+  },
+  {
+   "id": "highway-gate",
+   "position": [
+    -307.1,
+    182.6
+   ],
+   "source": "OSM node 12281701104",
+   "name": "Gate 1",
+   "nameSource": "Student answer"
+  },
+  {
+   "id": "east-gate",
+   "position": [
+    111.2,
+    -16.9
+   ],
+   "source": "OSM node 12281701128"
+  },
+  {
+   "id": "southeast-gate",
+   "position": [
+    108.0,
+    196.9
+   ],
+   "source": "OSM node 12281701110"
+  }
+ ],
+ "buildings": [
+  {
+   "id": "tower-nw",
+   "name": "Old Hostel",
+   "footprint": [
+    [
+     -60,
+     -161
+    ],
+    [
+     -49,
+     -161
+    ],
+    [
+     -49,
+     -101.5
+    ],
+    [
+     -60,
+     -101.5
+    ]
+   ],
+   "floors": 10,
+   "floorsStatus": "INFERRED",
+   "heightM": 34,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Tall slab, long axis N-S. Regular projecting bays on the long facades; terracotta end walls. Use not established. INFERRED: this is the \"Existing Hostel\" in the 2023 photos.",
+   "nameConfidence": "placeholder",
+   "nameSource": "Placeholder approved by the student, 2026-12-29"
+  },
+  {
+   "id": "tower-w3",
+   "name": "New Hostel",
+   "footprint": [
+    [
+     -60.5,
+     -94
+    ],
+    [
+     -43.5,
+     -94
+    ],
+    [
+     -43.5,
+     -27
+    ],
+    [
+     -60.5,
+     -27
+    ]
+   ],
+   "floors": 10,
+   "floorsStatus": "INFERRED",
+   "heightM": 34,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye; Sentinel-2 L2A 2025-06 to 2026-12 for completion",
+   "zone": "campus",
+   "note": "Under construction in the 2025-01-25 image. Sentinel-2 (10 m) shows a pale finished roof by 2025-06 and a long shadow in 2026-12, so it now stands; footprint +/-4 m and height assumed equal to its neighbours.",
+   "nameConfidence": "placeholder",
+   "nameSource": "Placeholder approved by the student, 2026-12-29"
+  },
+  {
+   "id": "tower-w2",
+   "name": "Residency-1 (R1)",
+   "footprint": [
+    [
+     -56.5,
+     -22
+    ],
+    [
+     -42,
+     -22
+    ],
+    [
+     -42,
+     67
+    ],
+    [
+     -56.5,
+     67
+    ]
+   ],
+   "floors": 10,
+   "floorsStatus": "INFERRED",
+   "heightM": 33,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Tall slab, long axis N-S. Under construction in 2023-02, complete by 2024-03.",
+   "nameConfidence": "confirmed",
+   "nameSource": "student, 2026-12-29"
+  },
+  {
+   "id": "tower-w2-podium",
+   "name": "Pushpa Devi Dining Hall",
+   "footprint": [
+    [
+     -42,
+     -22
+    ],
+    [
+     -35,
+     -22
+    ],
+    [
+     -35,
+     66
+    ],
+    [
+     -42,
+     66
+    ]
+   ],
+   "floors": 1,
+   "floorsStatus": "INFERRED",
+   "heightM": 4.5,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Low terrace strip along the east side of tower-w2, with regular roof openings.",
+   "partOf": "tower-w2",
+   "nameConfidence": "confirmed",
+   "nameSource": "public campus videos matched to layout"
+  },
+  {
+   "id": "block-sw",
+   "name": "Block A",
+   "footprint": [
+    [
+     -60,
+     88.5
+    ],
+    [
+     -32.5,
+     88.5
+    ],
+    [
+     -32.5,
+     159
+    ],
+    [
+     -60,
+     159
+    ]
+   ],
+   "floors": 9,
+   "floorsStatus": "INFERRED",
+   "heightM": 31,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Large deep-plan block with stepped roof; terracotta end bays. Floors could be 7-9 if storeys are taller.",
+   "nameConfidence": "confirmed",
+   "nameSource": "public campus videos matched to layout"
+  },
+  {
+   "id": "block-sw-northwing",
+   "name": null,
+   "footprint": [
+    [
+     -60,
+     78
+    ],
+    [
+     -32.5,
+     78
+    ],
+    [
+     -32.5,
+     88.5
+    ],
+    [
+     -60,
+     88.5
+    ]
+   ],
+   "floors": 6,
+   "floorsStatus": "INFERRED",
+   "heightM": 21,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Lower roof step at the north end of block-sw.",
+   "partOf": "block-sw"
+  },
+  {
+   "id": "block-ne",
+   "name": "Block C",
+   "footprint": [
+    [
+     -5.7,
+     81
+    ],
+    [
+     20,
+     81
+    ],
+    [
+     20,
+     110
+    ],
+    [
+     -5.7,
+     110
+    ]
+   ],
+   "floors": 4,
+   "floorsStatus": "INFERRED",
+   "heightM": 16,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "North half of the front pair facing the main drive; white rooftop room.",
+   "nameConfidence": "confirmed",
+   "nameSource": "public campus videos matched to layout"
+  },
+  {
+   "id": "block-se",
+   "name": "Block B",
+   "footprint": [
+    [
+     -16.8,
+     123.5
+    ],
+    [
+     20.5,
+     123.5
+    ],
+    [
+     20.5,
+     159.5
+    ],
+    [
+     -16.8,
+     159.5
+    ]
+   ],
+   "floors": 4,
+   "floorsStatus": "INFERRED",
+   "heightM": 15,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "South half of the front pair facing the main drive.",
+   "nameConfidence": "confirmed",
+   "nameSource": "public campus videos matched to layout"
+  },
+  {
+   "id": "link-front",
+   "name": null,
+   "footprint": [
+    [
+     -2.6,
+     110
+    ],
+    [
+     1.4,
+     110
+    ],
+    [
+     1.4,
+     123.5
+    ],
+    [
+     -2.6,
+     123.5
+    ]
+   ],
+   "floors": 3,
+   "floorsStatus": "INFERRED",
+   "heightM": 12,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Raised bridge bands with an open walkway below (drone and front photos). Player walks underneath.",
+   "partOf": "block-ne"
+  },
+  {
+   "id": "entrance-canopy",
+   "name": null,
+   "footprint": [
+    [
+     17.7,
+     111.7
+    ],
+    [
+     30.5,
+     111.7
+    ],
+    [
+     30.5,
+     122.4
+    ],
+    [
+     17.7,
+     122.4
+    ]
+   ],
+   "floors": 1,
+   "floorsStatus": "INFERRED",
+   "heightM": 5,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "zone": "campus",
+   "note": "White canopy between the front pair at the head of the V-shaped drive; appears between 2023-02 and 2024-03. Treat as open-sided.",
+   "partOf": "block-ne",
+   "structure": "canopy"
+  },
+  {
+   "id": "gate-2-canopy",
+   "name": null,
+   "footprint": [
+    [
+     42.6,
+     156
+    ],
+    [
+     50.8,
+     156
+    ],
+    [
+     50.8,
+     163
+    ],
+    [
+     42.6,
+     163
+    ]
+   ],
+   "floors": 1,
+   "floorsStatus": "INFERRED",
+   "heightM": 3.6,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "zone": "campus",
+   "note": "Open sheet roof on thin posts over the drive."
+  },
+  {
+   "id": "new-tower",
+   "name": "New tower",
+   "footprint": [
+    [
+     53,
+     84
+    ],
+    [
+     69,
+     84
+    ],
+    [
+     69,
+     156
+    ],
+    [
+     53,
+     156
+    ]
+   ],
+   "floors": 10,
+   "floorsStatus": "INFERRED",
+   "heightM": 33,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "zone": "campus",
+   "note": "Under construction, not open. That it stands is certain; its outline is a best guess from video."
+  },
+  {
+   "id": "sports-block",
+   "name": "Learners Arena",
+   "footprint": [
+    [
+     64.3,
+     -55
+    ],
+    [
+     107.5,
+     -55
+    ],
+    [
+     107.5,
+     -22
+    ],
+    [
+     64.3,
+     -22
+    ]
+   ],
+   "floors": 4,
+   "floorsStatus": "INFERRED",
+   "heightM": 15,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye; name from OSM node 13307027654",
+   "zone": "campus",
+   "note": "Large-span block with solar roof. The OSM node \"Rishihood Gym\" (fitness, swimming, chess, badminton) lies inside this footprint; the name is that node's, not a confirmed building name. Probably few tall storeys; floors is a 15 m equivalent.",
+   "nameSource": "public campus videos matched to layout",
+   "nameConfidence": "confirmed"
+  },
+  {
+   "id": "annex-w",
+   "name": null,
+   "footprint": [
+    [
+     -101,
+     -56
+    ],
+    [
+     -81,
+     -56
+    ],
+    [
+     -81,
+     -10.5
+    ],
+    [
+     -101,
+     -10.5
+    ]
+   ],
+   "floors": 1,
+   "floorsStatus": "INFERRED",
+   "heightM": 5,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Low building with solar panels in its own walled strip."
+  },
+  {
+   "id": "shed-nw",
+   "name": null,
+   "footprint": [
+    [
+     -95,
+     -167
+    ],
+    [
+     -85,
+     -167
+    ],
+    [
+     -85,
+     -141
+    ],
+    [
+     -95,
+     -141
+    ]
+   ],
+   "floors": 1,
+   "floorsStatus": "INFERRED",
+   "heightM": 5,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Metal-roofed shed (blue in 2023-24, white in 2025); plant or tanks on its west side."
+  },
+  {
+   "id": "shed-ne",
+   "name": null,
+   "footprint": [
+    [
+     64,
+     -161
+    ],
+    [
+     93,
+     -161
+    ],
+    [
+     93,
+     -149
+    ],
+    [
+     64,
+     -149
+    ]
+   ],
+   "floors": 1,
+   "floorsStatus": "INFERRED",
+   "heightM": 4,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Low flat-roofed building in the NE corner."
+  },
+  {
+   "id": "cabin-e",
+   "name": null,
+   "footprint": [
+    [
+     62,
+     -109
+    ],
+    [
+     67,
+     -109
+    ],
+    [
+     67,
+     -97.5
+    ],
+    [
+     62,
+     -97.5
+    ]
+   ],
+   "floors": 1,
+   "floorsStatus": "INFERRED",
+   "heightM": 3,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Small white cabin beside the main drive."
+  },
+  {
+   "id": "gate-cabin",
+   "name": "Gate 2 lodge",
+   "footprint": [
+    [
+     52.2,
+     161.4
+    ],
+    [
+     57.6,
+     161.4
+    ],
+    [
+     57.6,
+     168.5
+    ],
+    [
+     52.2,
+     168.5
+    ]
+   ],
+   "floors": 1,
+   "floorsStatus": "INFERRED",
+   "heightM": 3.7,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "zone": "campus",
+   "note": "Small blue-roofed structure at the main gate."
+  },
+  {
+   "id": "hut-s",
+   "name": null,
+   "footprint": [
+    [
+     26,
+     242
+    ],
+    [
+     34.5,
+     242
+    ],
+    [
+     34.5,
+     252
+    ],
+    [
+     26,
+     252
+    ]
+   ],
+   "floors": 1,
+   "floorsStatus": "INFERRED",
+   "heightM": 3.5,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Small building at the SW corner of the parking."
+  },
+  {
+   "id": "block-s1",
+   "name": null,
+   "footprint": [
+    [
+     -105,
+     207.5
+    ],
+    [
+     -81,
+     207.5
+    ],
+    [
+     -81,
+     224.5
+    ],
+    [
+     -105,
+     224.5
+    ]
+   ],
+   "floors": 4,
+   "floorsStatus": "INFERRED",
+   "heightM": 13,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "North of two matching small blocks SW of the approach road; begun 2024, structurally complete 2025-01. Belonging to the university is not established."
+  },
+  {
+   "id": "block-s2",
+   "name": null,
+   "footprint": [
+    [
+     -105,
+     231.5
+    ],
+    [
+     -81,
+     231.5
+    ],
+    [
+     -81,
+     248.5
+    ],
+    [
+     -105,
+     248.5
+    ]
+   ],
+   "floors": 4,
+   "floorsStatus": "INFERRED",
+   "heightM": 13,
+   "heightStatus": "INFERRED",
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "South of the two matching blocks; see block-s1."
+  },
+  {
+   "id": "new-structure-w",
+   "name": null,
+   "footprint": [
+    [
+     -105,
+     5
+    ],
+    [
+     -77,
+     5
+    ],
+    [
+     -77,
+     16
+    ],
+    [
+     -105,
+     16
+    ]
+   ],
+   "floors": 1,
+   "floorsStatus": "INFERRED",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "unknown",
+   "source": "Sentinel-2 L2A 2026-12-14 and 2026-12-21",
+   "zone": "surroundings",
+   "note": "Bright roof first seen in Sentinel-2 in 2026-12, absent 2026-11-09. 10 m pixels: position +/-8 m, use and ownership unknown; sits outside the OSM campus outline."
+  },
+  {
+   "id": "ctx-1",
+   "name": null,
+   "footprint": [
+    [
+     -303.3,
+     -578.4
+    ],
+    [
+     -218.6,
+     -578.4
+    ],
+    [
+     -218.6,
+     -422.3
+    ],
+    [
+     -303.3,
+     -422.3
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-2",
+   "name": null,
+   "footprint": [
+    [
+     -398.4,
+     -585.7
+    ],
+    [
+     -314.8,
+     -585.7
+    ],
+    [
+     -314.8,
+     -543.0
+    ],
+    [
+     -398.4,
+     -543.0
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-3",
+   "name": null,
+   "footprint": [
+    [
+     -325.3,
+     -395.3
+    ],
+    [
+     -211.3,
+     -395.3
+    ],
+    [
+     -211.3,
+     -303.7
+    ],
+    [
+     -325.3,
+     -303.7
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-4",
+   "name": null,
+   "footprint": [
+    [
+     -340.9,
+     -275.7
+    ],
+    [
+     -212.4,
+     -275.7
+    ],
+    [
+     -212.4,
+     -191.4
+    ],
+    [
+     -340.9,
+     -191.4
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-5",
+   "name": null,
+   "footprint": [
+    [
+     -354.5,
+     -172.7
+    ],
+    [
+     -290.8,
+     -172.7
+    ],
+    [
+     -290.8,
+     -41.6
+    ],
+    [
+     -354.5,
+     -41.6
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-6",
+   "name": null,
+   "footprint": [
+    [
+     -265.7,
+     -168.5
+    ],
+    [
+     -220.7,
+     -168.5
+    ],
+    [
+     -220.7,
+     -41.6
+    ],
+    [
+     -265.7,
+     -41.6
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-7",
+   "name": null,
+   "footprint": [
+    [
+     -263.6,
+     -23.9
+    ],
+    [
+     -222.8,
+     -23.9
+    ],
+    [
+     -222.8,
+     54.1
+    ],
+    [
+     -263.6,
+     54.1
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-8",
+   "name": null,
+   "footprint": [
+    [
+     -205.1,
+     14.6
+    ],
+    [
+     -120.4,
+     14.6
+    ],
+    [
+     -120.4,
+     56.2
+    ],
+    [
+     -205.1,
+     56.2
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-9",
+   "name": null,
+   "footprint": [
+    [
+     -269.9,
+     73.9
+    ],
+    [
+     -120.4,
+     73.9
+    ],
+    [
+     -120.4,
+     105.1
+    ],
+    [
+     -269.9,
+     105.1
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-10",
+   "name": null,
+   "footprint": [
+    [
+     -165.3,
+     110.3
+    ],
+    [
+     -120.4,
+     110.3
+    ],
+    [
+     -120.4,
+     179.0
+    ],
+    [
+     -165.3,
+     179.0
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-11",
+   "name": null,
+   "footprint": [
+    [
+     -307.5,
+     113.4
+    ],
+    [
+     -252.1,
+     113.4
+    ],
+    [
+     -252.1,
+     144.6
+    ],
+    [
+     -307.5,
+     144.6
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-12",
+   "name": null,
+   "footprint": [
+    [
+     -316.9,
+     144.6
+    ],
+    [
+     -245.8,
+     144.6
+    ],
+    [
+     -245.8,
+     174.8
+    ],
+    [
+     -316.9,
+     174.8
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-13",
+   "name": null,
+   "footprint": [
+    [
+     -283.4,
+     198.7
+    ],
+    [
+     -224.9,
+     198.7
+    ],
+    [
+     -224.9,
+     236.2
+    ],
+    [
+     -283.4,
+     236.2
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-14",
+   "name": null,
+   "footprint": [
+    [
+     -217.6,
+     251.8
+    ],
+    [
+     -189.4,
+     251.8
+    ],
+    [
+     -189.4,
+     328.8
+    ],
+    [
+     -217.6,
+     328.8
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-15",
+   "name": null,
+   "footprint": [
+    [
+     -209.2,
+     501.4
+    ],
+    [
+     -160.1,
+     501.4
+    ],
+    [
+     -160.1,
+     543.1
+    ],
+    [
+     -209.2,
+     543.1
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-16",
+   "name": null,
+   "footprint": [
+    [
+     -128.8,
+     493.1
+    ],
+    [
+     -83.8,
+     493.1
+    ],
+    [
+     -83.8,
+     553.5
+    ],
+    [
+     -128.8,
+     553.5
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-17",
+   "name": null,
+   "footprint": [
+    [
+     -144.4,
+     576.3
+    ],
+    [
+     -86.9,
+     576.3
+    ],
+    [
+     -86.9,
+     620.0
+    ],
+    [
+     -144.4,
+     620.0
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "inferred",
+   "source": "Esri World Imagery 2025-01-25 (z17), traced by eye",
+   "zone": "surroundings",
+   "note": "Neighbouring building, roof outline only (not corrected for lean)."
+  },
+  {
+   "id": "ctx-osm-1223425843",
+   "name": null,
+   "footprint": [
+    [
+     -175.1,
+     255.6
+    ],
+    [
+     -176.8,
+     359.9
+    ],
+    [
+     -128.4,
+     360.6
+    ],
+    [
+     -126.8,
+     256.4
+    ]
+   ],
+   "floors": null,
+   "floorsStatus": "UNKNOWN",
+   "heightM": null,
+   "heightStatus": "UNKNOWN",
+   "confidence": "confirmed",
+   "source": "OSM way 1223425843 (Microsoft Building Footprints)",
+   "zone": "surroundings",
+   "note": "Neighbouring building."
+  }
+ ],
+ "roads": [
+  {
+   "id": "main-drive",
+   "kind": "drive",
+   "width": 7,
+   "points": [
+    [
+     46.5,
+     168
+    ],
+    [
+     46.5,
+     150
+    ],
+    [
+     46.5,
+     95
+    ],
+    [
+     48,
+     80
+    ],
+    [
+     53,
+     62
+    ],
+    [
+     53,
+     0
+    ],
+    [
+     54,
+     -18
+    ]
+   ],
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "zone": "campus"
+  },
+  {
+   "id": "main-drive-n",
+   "kind": "drive",
+   "width": 5,
+   "points": [
+    [
+     54,
+     -18
+    ],
+    [
+     54.5,
+     -60
+    ],
+    [
+     55,
+     -100
+    ],
+    [
+     56,
+     -155
+    ],
+    [
+     56,
+     -166
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus"
+  },
+  {
+   "id": "gate-link",
+   "kind": "drive",
+   "width": 7,
+   "points": [
+    [
+     46.5,
+     168
+    ],
+    [
+     46.5,
+     190
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus"
+  },
+  {
+   "id": "forecourt-n",
+   "kind": "drive",
+   "width": 6,
+   "points": [
+    [
+     45,
+     88
+    ],
+    [
+     38,
+     99
+    ],
+    [
+     31,
+     111
+    ],
+    [
+     29.5,
+     117.5
+    ]
+   ],
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "zone": "campus"
+  },
+  {
+   "id": "forecourt-s",
+   "kind": "drive",
+   "width": 6,
+   "points": [
+    [
+     29.5,
+     117.5
+    ],
+    [
+     33,
+     125
+    ],
+    [
+     39,
+     135
+    ],
+    [
+     43.5,
+     144
+    ]
+   ],
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "zone": "campus"
+  },
+  {
+   "id": "cross-n",
+   "kind": "path",
+   "width": 4,
+   "points": [
+    [
+     -64.5,
+     72
+    ],
+    [
+     -28,
+     72
+    ],
+    [
+     15,
+     73
+    ],
+    [
+     50,
+     73
+    ]
+   ],
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "zone": "campus"
+  },
+  {
+   "id": "cross-mid",
+   "kind": "drive",
+   "width": 4,
+   "points": [
+    [
+     -64.5,
+     -24.6
+    ],
+    [
+     -33,
+     -24.6
+    ],
+    [
+     -25,
+     -19
+    ],
+    [
+     53,
+     -19
+    ]
+   ],
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "zone": "campus"
+  },
+  {
+   "id": "cross-lawn",
+   "kind": "drive",
+   "width": 5,
+   "points": [
+    [
+     -45,
+     -97
+    ],
+    [
+     0,
+     -97
+    ],
+    [
+     53,
+     -96
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus"
+  },
+  {
+   "id": "north-lane",
+   "kind": "drive",
+   "width": 6,
+   "points": [
+    [
+     -70,
+     -169
+    ],
+    [
+     0,
+     -168.5
+    ],
+    [
+     56,
+     -168
+    ],
+    [
+     97,
+     -168
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus"
+  },
+  {
+   "id": "tower-nw-front",
+   "kind": "path",
+   "width": 4,
+   "points": [
+    [
+     -42,
+     -168
+    ],
+    [
+     -42,
+     -98
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus"
+  },
+  {
+   "id": "west-service",
+   "kind": "drive",
+   "width": 7,
+   "points": [
+    [
+     -68,
+     -168
+    ],
+    [
+     -67,
+     -60
+    ],
+    [
+     -68,
+     20
+    ],
+    [
+     -68,
+     100
+    ],
+    [
+     -67,
+     163
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Service lane between the towers and the west wall; mostly in shadow."
+  },
+  {
+   "id": "south-service",
+   "kind": "drive",
+   "width": 7,
+   "points": [
+    [
+     -67,
+     163
+    ],
+    [
+     0,
+     163.5
+    ],
+    [
+     46,
+     163
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus"
+  },
+  {
+   "id": "annex-lane",
+   "kind": "drive",
+   "width": 5,
+   "points": [
+    [
+     -80,
+     -170
+    ],
+    [
+     -78.5,
+     -100
+    ],
+    [
+     -78,
+     -8
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "East side of the walled annex strip; dividing wall between it and west-service at about x=-74."
+  },
+  {
+   "id": "east-link",
+   "kind": "drive",
+   "width": 5,
+   "points": [
+    [
+     54,
+     -17
+    ],
+    [
+     100,
+     -16
+    ],
+    [
+     117,
+     -17
+    ],
+    [
+     122,
+     -19
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus",
+   "note": "Leads to the east gate (OSM node 12281701128)."
+  },
+  {
+   "id": "approach-n",
+   "kind": "drive",
+   "width": 7,
+   "points": [
+    [
+     -78,
+     192
+    ],
+    [
+     -62,
+     188
+    ],
+    [
+     45,
+     188
+    ],
+    [
+     90,
+     189
+    ],
+    [
+     103,
+     199
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus"
+  },
+  {
+   "id": "approach-s",
+   "kind": "drive",
+   "width": 7,
+   "points": [
+    [
+     -78,
+     195
+    ],
+    [
+     -62,
+     197
+    ],
+    [
+     45,
+     197
+    ]
+   ],
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "campus"
+  },
+  {
+   "id": "osm-78331466",
+   "kind": "trunk",
+   "width": 10.5,
+   "points": [
+    [
+     -560.0,
+     -515.8
+    ],
+    [
+     -528.6,
+     -390.1
+    ],
+    [
+     -457.8,
+     -106.6
+    ],
+    [
+     -356.8,
+     297.7
+    ]
+   ],
+   "source": "OSM way 78331466; width assumed",
+   "zone": "surroundings",
+   "name": "Grand Trunk Road",
+   "ref": "NH44",
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-228423445",
+   "kind": "trunk",
+   "width": 10.5,
+   "points": [
+    [
+     -375.4,
+     303.1
+    ],
+    [
+     -485.7,
+     -142.0
+    ],
+    [
+     -560.0,
+     -441.9
+    ]
+   ],
+   "source": "OSM way 228423445; width assumed",
+   "zone": "surroundings",
+   "name": "Grand Trunk Road",
+   "ref": "NH44",
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-261147238",
+   "kind": "tertiary",
+   "width": 7,
+   "points": [
+    [
+     -381.3,
+     346.7
+    ],
+    [
+     -403.5,
+     353.4
+    ],
+    [
+     -412.4,
+     355.6
+    ],
+    [
+     -423.5,
+     358.5
+    ],
+    [
+     -560.0,
+     393.6
+    ]
+   ],
+   "source": "OSM way 261147238; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-261147239",
+   "kind": "tertiary",
+   "width": 7,
+   "points": [
+    [
+     -560.0,
+     378.9
+    ],
+    [
+     -432.7,
+     342.4
+    ],
+    [
+     -422.5,
+     338.8
+    ],
+    [
+     -411.4,
+     333.9
+    ],
+    [
+     -404.3,
+     329.2
+    ],
+    [
+     -398.4,
+     322.9
+    ],
+    [
+     -390.1,
+     312.0
+    ]
+   ],
+   "source": "OSM way 261147239; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-625477101",
+   "kind": "service",
+   "width": 5,
+   "points": [
+    [
+     -152.1,
+     369.4
+    ],
+    [
+     -156.9,
+     426.0
+    ],
+    [
+     -158.4,
+     431.0
+    ],
+    [
+     -160.4,
+     433.7
+    ],
+    [
+     -163.8,
+     435.2
+    ],
+    [
+     -169.0,
+     435.3
+    ],
+    [
+     -213.8,
+     431.5
+    ],
+    [
+     -313.8,
+     422.5
+    ]
+   ],
+   "source": "OSM way 625477101; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1065838561",
+   "kind": "residential",
+   "width": 5,
+   "points": [
+    [
+     112.7,
+     640.0
+    ],
+    [
+     113.7,
+     521.1
+    ],
+    [
+     119.9,
+     197.2
+    ],
+    [
+     120.0,
+     191.4
+    ],
+    [
+     120.5,
+     99.3
+    ],
+    [
+     122.3,
+     -16.9
+    ],
+    [
+     124.2,
+     -144.1
+    ],
+    [
+     124.6,
+     -169.8
+    ],
+    [
+     126.8,
+     -315.2
+    ],
+    [
+     132.1,
+     -600.0
+    ]
+   ],
+   "source": "OSM way 1065838561; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1073722007",
+   "kind": "tertiary",
+   "width": 7,
+   "points": [
+    [
+     -390.1,
+     312.0
+    ],
+    [
+     -497.2,
+     -116.1
+    ],
+    [
+     -560.0,
+     -367.2
+    ]
+   ],
+   "source": "OSM way 1073722007; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-1078949851",
+   "kind": "tertiary",
+   "width": 7,
+   "points": [
+    [
+     -307.2,
+     640.0
+    ],
+    [
+     -322.4,
+     581.1
+    ],
+    [
+     -329.8,
+     551.5
+    ],
+    [
+     -370.7,
+     387.9
+    ],
+    [
+     -381.3,
+     346.7
+    ],
+    [
+     -390.1,
+     312.0
+    ]
+   ],
+   "source": "OSM way 1078949851; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-1078949852",
+   "kind": "tertiary",
+   "width": 7,
+   "points": [
+    [
+     -560.0,
+     -557.1
+    ],
+    [
+     -542.6,
+     -489.6
+    ],
+    [
+     -493.1,
+     -289.5
+    ],
+    [
+     -450.0,
+     -120.1
+    ],
+    [
+     -443.9,
+     -96.2
+    ],
+    [
+     -423.7,
+     -17.0
+    ],
+    [
+     -374.4,
+     182.2
+    ],
+    [
+     -365.2,
+     219.4
+    ],
+    [
+     -357.3,
+     250.4
+    ],
+    [
+     -344.6,
+     300.7
+    ],
+    [
+     -335.6,
+     336.1
+    ],
+    [
+     -313.8,
+     422.5
+    ],
+    [
+     -303.3,
+     463.8
+    ],
+    [
+     -281.9,
+     548.5
+    ],
+    [
+     -259.9,
+     640.0
+    ]
+   ],
+   "source": "OSM way 1078949852; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-1078970353",
+   "kind": "track",
+   "width": 3.5,
+   "points": [
+    [
+     469.9,
+     -600.0
+    ],
+    [
+     469.9,
+     -539.1
+    ],
+    [
+     469.3,
+     -524.2
+    ],
+    [
+     467.7,
+     -481.2
+    ],
+    [
+     466.5,
+     -405.2
+    ],
+    [
+     464.7,
+     -216.3
+    ],
+    [
+     463.8,
+     -95.7
+    ]
+   ],
+   "source": "OSM way 1078970353; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1079351410",
+   "kind": "service",
+   "width": 5,
+   "points": [
+    [
+     -329.8,
+     551.5
+    ],
+    [
+     -359.0,
+     551.1
+    ],
+    [
+     -482.2,
+     549.3
+    ],
+    [
+     -485.6,
+     548.6
+    ],
+    [
+     -487.7,
+     547.4
+    ],
+    [
+     -489.1,
+     545.5
+    ],
+    [
+     -490.0,
+     542.1
+    ],
+    [
+     -492.4,
+     510.6
+    ],
+    [
+     -493.7,
+     505.6
+    ],
+    [
+     -495.8,
+     502.6
+    ],
+    [
+     -498.1,
+     501.2
+    ],
+    [
+     -501.8,
+     501.0
+    ],
+    [
+     -560.0,
+     503.3
+    ]
+   ],
+   "source": "OSM way 1079351410; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1079351411",
+   "kind": "service",
+   "width": 5,
+   "points": [
+    [
+     -560.0,
+     599.6
+    ],
+    [
+     -497.0,
+     599.0
+    ],
+    [
+     -493.6,
+     598.4
+    ],
+    [
+     -491.1,
+     597.4
+    ],
+    [
+     -489.6,
+     595.2
+    ],
+    [
+     -489.3,
+     591.6
+    ],
+    [
+     -487.7,
+     547.4
+    ]
+   ],
+   "source": "OSM way 1079351411; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1079369657",
+   "kind": "service",
+   "width": 5,
+   "points": [
+    [
+     -357.3,
+     250.4
+    ],
+    [
+     -274.7,
+     252.5
+    ],
+    [
+     -207.6,
+     254.4
+    ]
+   ],
+   "source": "OSM way 1079369657; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1079369658",
+   "kind": "service",
+   "width": 5,
+   "points": [
+    [
+     -374.4,
+     182.2
+    ],
+    [
+     -307.1,
+     182.6
+    ],
+    [
+     -216.3,
+     183.1
+    ],
+    [
+     -133.7,
+     184.7
+    ],
+    [
+     -128.4,
+     185.3
+    ],
+    [
+     -123.8,
+     187.2
+    ],
+    [
+     -117.4,
+     191.7
+    ],
+    [
+     -111.6,
+     193.7
+    ],
+    [
+     -99.6,
+     195.0
+    ],
+    [
+     -74.1,
+     194.8
+    ]
+   ],
+   "source": "OSM way 1079369658; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1079369661",
+   "kind": "service",
+   "width": 5,
+   "points": [
+    [
+     43.2,
+     189.2
+    ],
+    [
+     42.7,
+     199.2
+    ],
+    [
+     42.5,
+     211.1
+    ],
+    [
+     42.2,
+     227.3
+    ],
+    [
+     41.9,
+     239.2
+    ],
+    [
+     42.3,
+     242.3
+    ],
+    [
+     43.8,
+     244.5
+    ],
+    [
+     46.0,
+     246.2
+    ],
+    [
+     48.9,
+     247.1
+    ],
+    [
+     93.2,
+     247.6
+    ],
+    [
+     96.2,
+     247.1
+    ],
+    [
+     98.0,
+     245.4
+    ],
+    [
+     99.0,
+     243.0
+    ],
+    [
+     99.5,
+     239.9
+    ],
+    [
+     99.5,
+     229.3
+    ],
+    [
+     99.3,
+     212.3
+    ],
+    [
+     99.3,
+     203.2
+    ],
+    [
+     99.1,
+     201.8
+    ],
+    [
+     98.6,
+     200.6
+    ],
+    [
+     95.8,
+     198.2
+    ]
+   ],
+   "source": "OSM way 1079369661; width assumed",
+   "zone": "campus",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1079374943",
+   "kind": "service",
+   "width": 5,
+   "points": [
+    [
+     124.6,
+     -169.8
+    ],
+    [
+     206.2,
+     -168.1
+    ]
+   ],
+   "source": "OSM way 1079374943; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1083415036",
+   "kind": "tertiary",
+   "width": 7,
+   "points": [
+    [
+     -390.1,
+     312.0
+    ],
+    [
+     -344.6,
+     300.7
+    ]
+   ],
+   "source": "OSM way 1083415036; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": true,
+   "layer": -1
+  },
+  {
+   "id": "osm-1083415037",
+   "kind": "tertiary",
+   "width": 7,
+   "points": [
+    [
+     -335.6,
+     336.1
+    ],
+    [
+     -381.3,
+     346.7
+    ]
+   ],
+   "source": "OSM way 1083415037; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": true,
+   "layer": -1
+  },
+  {
+   "id": "osm-1170747235",
+   "kind": "footway",
+   "width": 2,
+   "points": [
+    [
+     -560.0,
+     -180.8
+    ],
+    [
+     -558.1,
+     -180.2
+    ],
+    [
+     -542.0,
+     -173.1
+    ],
+    [
+     -537.7,
+     -170.4
+    ],
+    [
+     -533.6,
+     -166.8
+    ],
+    [
+     -531.3,
+     -162.5
+    ],
+    [
+     -531.8,
+     -159.2
+    ],
+    [
+     -532.2,
+     -153.6
+    ],
+    [
+     -532.4,
+     -149.4
+    ],
+    [
+     -532.3,
+     -144.3
+    ],
+    [
+     -532.4,
+     -139.1
+    ],
+    [
+     -531.8,
+     -135.7
+    ],
+    [
+     -530.8,
+     -132.3
+    ],
+    [
+     -527.8,
+     -125.7
+    ],
+    [
+     -524.0,
+     -119.9
+    ],
+    [
+     -521.0,
+     -115.8
+    ],
+    [
+     -520.2,
+     -113.8
+    ],
+    [
+     -519.4,
+     -110.9
+    ],
+    [
+     -519.4,
+     -98.3
+    ],
+    [
+     -519.5,
+     -96.6
+    ],
+    [
+     -518.0,
+     -92.9
+    ],
+    [
+     -512.0,
+     -77.1
+    ],
+    [
+     -511.4,
+     -74.7
+    ],
+    [
+     -510.5,
+     -70.9
+    ],
+    [
+     -510.4,
+     -67.1
+    ],
+    [
+     -512.3,
+     -49.6
+    ],
+    [
+     -512.5,
+     -43.2
+    ],
+    [
+     -513.1,
+     -33.0
+    ],
+    [
+     -513.1,
+     -31.7
+    ],
+    [
+     -512.7,
+     -30.0
+    ],
+    [
+     -506.9,
+     -19.2
+    ],
+    [
+     -493.9,
+     3.3
+    ],
+    [
+     -491.6,
+     7.3
+    ],
+    [
+     -489.5,
+     12.4
+    ],
+    [
+     -487.8,
+     16.3
+    ],
+    [
+     -487.3,
+     20.4
+    ],
+    [
+     -488.0,
+     23.6
+    ],
+    [
+     -489.1,
+     24.8
+    ],
+    [
+     -491.4,
+     25.1
+    ],
+    [
+     -501.8,
+     25.1
+    ],
+    [
+     -506.6,
+     26.3
+    ],
+    [
+     -513.4,
+     27.8
+    ],
+    [
+     -516.1,
+     27.1
+    ],
+    [
+     -520.3,
+     25.8
+    ],
+    [
+     -523.4,
+     23.0
+    ],
+    [
+     -524.7,
+     19.4
+    ],
+    [
+     -524.7,
+     15.3
+    ],
+    [
+     -526.9,
+     10.4
+    ],
+    [
+     -528.3,
+     7.4
+    ],
+    [
+     -529.0,
+     2.3
+    ],
+    [
+     -529.0,
+     -0.2
+    ],
+    [
+     -529.8,
+     -5.2
+    ],
+    [
+     -531.1,
+     -8.7
+    ],
+    [
+     -533.5,
+     -13.2
+    ],
+    [
+     -535.2,
+     -16.4
+    ],
+    [
+     -535.5,
+     -19.0
+    ],
+    [
+     -535.5,
+     -24.0
+    ],
+    [
+     -535.6,
+     -29.0
+    ],
+    [
+     -536.8,
+     -32.6
+    ],
+    [
+     -539.4,
+     -38.3
+    ],
+    [
+     -540.7,
+     -45.2
+    ],
+    [
+     -540.8,
+     -51.7
+    ],
+    [
+     -541.2,
+     -57.0
+    ],
+    [
+     -541.2,
+     -61.7
+    ],
+    [
+     -543.4,
+     -66.5
+    ],
+    [
+     -546.7,
+     -70.6
+    ],
+    [
+     -548.6,
+     -78.3
+    ],
+    [
+     -548.7,
+     -82.2
+    ],
+    [
+     -549.2,
+     -86.5
+    ],
+    [
+     -549.9,
+     -88.9
+    ],
+    [
+     -553.2,
+     -94.9
+    ],
+    [
+     -553.5,
+     -96.5
+    ],
+    [
+     -553.9,
+     -99.8
+    ],
+    [
+     -553.9,
+     -103.3
+    ],
+    [
+     -554.5,
+     -108.9
+    ],
+    [
+     -556.5,
+     -113.8
+    ],
+    [
+     -558.9,
+     -117.2
+    ],
+    [
+     -560.0,
+     -117.6
+    ]
+   ],
+   "source": "OSM way 1170747235; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1271945723",
+   "kind": "trunk",
+   "width": 10.5,
+   "points": [
+    [
+     -289.1,
+     640.0
+    ],
+    [
+     -354.1,
+     384.9
+    ],
+    [
+     -363.2,
+     349.3
+    ]
+   ],
+   "source": "OSM way 1271945723; width assumed",
+   "zone": "surroundings",
+   "name": "Grand Trunk Road",
+   "ref": "NH44",
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-1271945724",
+   "kind": "trunk",
+   "width": 10.5,
+   "points": [
+    [
+     -363.2,
+     349.3
+    ],
+    [
+     -364.7,
+     343.6
+    ],
+    [
+     -368.4,
+     329.1
+    ],
+    [
+     -375.4,
+     303.1
+    ]
+   ],
+   "source": "OSM way 1271945724; width assumed",
+   "zone": "surroundings",
+   "name": "Grand Trunk Road",
+   "ref": "NH44",
+   "oneway": true,
+   "layer": 1
+  },
+  {
+   "id": "osm-1271945725",
+   "kind": "trunk",
+   "width": 10.5,
+   "points": [
+    [
+     -344.9,
+     344.8
+    ],
+    [
+     -324.8,
+     423.6
+    ],
+    [
+     -271.2,
+     640.0
+    ]
+   ],
+   "source": "OSM way 1271945725; width assumed",
+   "zone": "surroundings",
+   "name": "Grand Trunk Road",
+   "ref": "NH44",
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-1271945726",
+   "kind": "trunk",
+   "width": 10.5,
+   "points": [
+    [
+     -356.8,
+     297.7
+    ],
+    [
+     -348.8,
+     329.5
+    ],
+    [
+     -344.9,
+     344.8
+    ]
+   ],
+   "source": "OSM way 1271945726; width assumed",
+   "zone": "surroundings",
+   "name": "Grand Trunk Road",
+   "ref": "NH44",
+   "oneway": true,
+   "layer": 1
+  },
+  {
+   "id": "osm-1272650694",
+   "kind": "trunk_link",
+   "width": 6,
+   "points": [
+    [
+     -457.8,
+     -106.6
+    ],
+    [
+     -443.9,
+     -96.2
+    ]
+   ],
+   "source": "OSM way 1272650694; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-1272650695",
+   "kind": "trunk_link",
+   "width": 6,
+   "points": [
+    [
+     -497.2,
+     -116.1
+    ],
+    [
+     -485.7,
+     -142.0
+    ]
+   ],
+   "source": "OSM way 1272650695; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": true,
+   "layer": 0
+  },
+  {
+   "id": "osm-1327512128",
+   "kind": "service",
+   "width": 5,
+   "points": [
+    [
+     96.1,
+     196.6
+    ],
+    [
+     108.0,
+     196.9
+    ],
+    [
+     119.9,
+     197.2
+    ]
+   ],
+   "source": "OSM way 1327512128; width assumed",
+   "zone": "surroundings",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1327512131",
+   "kind": "service",
+   "width": 5,
+   "points": [
+    [
+     42.5,
+     211.1
+    ],
+    [
+     99.3,
+     212.3
+    ]
+   ],
+   "source": "OSM way 1327512131; width assumed",
+   "zone": "campus",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "id": "osm-1327512132",
+   "kind": "service",
+   "width": 5,
+   "points": [
+    [
+     42.2,
+     227.3
+    ],
+    [
+     99.5,
+     229.3
+    ]
+   ],
+   "source": "OSM way 1327512132; width assumed",
+   "zone": "campus",
+   "name": null,
+   "ref": null,
+   "oneway": false,
+   "layer": 0
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "podium-path",
+   "kind": "path",
+   "width": 3,
+   "points": [
+    [
+     -21,
+     71.5
+    ],
+    [
+     -21,
+     -28
+    ]
+   ],
+   "zone": "campus"
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "podium-path-n",
+   "kind": "path",
+   "width": 3,
+   "points": [
+    [
+     -21,
+     -26.5
+    ],
+    [
+     -41,
+     -26.5
+    ]
+   ],
+   "zone": "campus"
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "podium-link-n",
+   "kind": "path",
+   "width": 2.4,
+   "points": [
+    [
+     -34,
+     7
+    ],
+    [
+     -20.5,
+     7
+    ]
+   ],
+   "zone": "campus"
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "podium-link-m",
+   "kind": "path",
+   "width": 2.4,
+   "points": [
+    [
+     -34,
+     31.5
+    ],
+    [
+     -20.5,
+     31.5
+    ]
+   ],
+   "zone": "campus"
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "podium-link-s",
+   "kind": "path",
+   "width": 2.4,
+   "points": [
+    [
+     -34,
+     41.5
+    ],
+    [
+     -20.5,
+     41.5
+    ]
+   ],
+   "zone": "campus"
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "podium-link-door",
+   "kind": "path",
+   "width": 4,
+   "points": [
+    [
+     -34,
+     56
+    ],
+    [
+     -20.5,
+     56
+    ]
+   ],
+   "zone": "campus"
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "podium-north-link",
+   "kind": "path",
+   "width": 4,
+   "points": [
+    [
+     -35,
+     -14.5
+    ],
+    [
+     -30.5,
+     -14.5
+    ],
+    [
+     -22,
+     -19
+    ]
+   ],
+   "zone": "campus"
+  }
+ ],
+ "areas": [
+  {
+   "id": "basketball-1",
+   "kind": "basketball_court",
+   "polygon": [
+    [
+     61,
+     -10
+    ],
+    [
+     77,
+     -10
+    ],
+    [
+     77,
+     18.5
+    ],
+    [
+     61,
+     18.5
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "surface": "red acrylic"
+  },
+  {
+   "id": "basketball-2",
+   "kind": "basketball_court",
+   "polygon": [
+    [
+     79,
+     -10
+    ],
+    [
+     95,
+     -10
+    ],
+    [
+     95,
+     18.5
+    ],
+    [
+     79,
+     18.5
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "surface": "red acrylic"
+  },
+  {
+   "id": "tennis-pad",
+   "kind": "sports_surround",
+   "polygon": [
+    [
+     59,
+     19.5
+    ],
+    [
+     95,
+     19.5
+    ],
+    [
+     95,
+     57
+    ],
+    [
+     59,
+     57
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "surface": "red acrylic"
+  },
+  {
+   "id": "tennis-1",
+   "kind": "tennis_court",
+   "polygon": [
+    [
+     63.5,
+     26.7
+    ],
+    [
+     74,
+     26.7
+    ],
+    [
+     74,
+     50.2
+    ],
+    [
+     63.5,
+     50.2
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "surface": "green acrylic"
+  },
+  {
+   "id": "tennis-2",
+   "kind": "tennis_court",
+   "polygon": [
+    [
+     81.3,
+     26.7
+    ],
+    [
+     92,
+     26.7
+    ],
+    [
+     92,
+     50.2
+    ],
+    [
+     81.3,
+     50.2
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "surface": "green acrylic"
+  },
+  {
+   "id": "north-lawn",
+   "kind": "sports_field",
+   "polygon": [
+    [
+     -38,
+     -164
+    ],
+    [
+     26,
+     -164
+    ],
+    [
+     26,
+     -102
+    ],
+    [
+     -38,
+     -102
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "surface": "grass",
+   "note": "Mown grass with a central lighter strip resembling a pitch; sport not confirmed."
+  },
+  {
+   "id": "north-rough",
+   "kind": "rough_ground",
+   "polygon": [
+    [
+     26,
+     -164
+    ],
+    [
+     51,
+     -164
+    ],
+    [
+     51,
+     -102
+    ],
+    [
+     26,
+     -102
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye"
+  },
+  {
+   "id": "mid-yard",
+   "kind": "yard",
+   "polygon": [
+    [
+     -36,
+     -90
+    ],
+    [
+     48,
+     -90
+    ],
+    [
+     48,
+     -28
+    ],
+    [
+     -36,
+     -28
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "note": "Construction yard in 2025-01; mixed grass and bare ground in 2026 Sentinel-2. Current finish unknown."
+  },
+  {
+   "id": "tower-lawn",
+   "kind": "lawn",
+   "polygon": [
+    [
+     -5,
+     -15
+    ],
+    [
+     47,
+     -15
+    ],
+    [
+     47,
+     67
+    ],
+    [
+     -5,
+     67
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "surface": "grass"
+  },
+  {
+   "id": "tower-forecourt",
+   "kind": "bare_ground",
+   "polygon": [
+    [
+     -35,
+     -15
+    ],
+    [
+     -5,
+     -15
+    ],
+    [
+     -5,
+     66
+    ],
+    [
+     -35,
+     66
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "surface": "sand/earth"
+  },
+  {
+   "id": "ne-field",
+   "kind": "sports_field",
+   "polygon": [
+    [
+     68,
+     -147
+    ],
+    [
+     113,
+     -147
+    ],
+    [
+     113,
+     -78
+    ],
+    [
+     68,
+     -78
+    ]
+   ],
+   "confidence": "unknown",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye; Sentinel-2 2026-12",
+   "surface": "unknown",
+   "note": "Grass/earth until 2026-05; pale then salmon-red surface in 2026-11/12 Sentinel-2, so probably being resurfaced as courts or turf. Verify on site."
+  },
+  {
+   "id": "east-field",
+   "kind": "sports_field",
+   "polygon": [
+    [
+     71,
+     60
+    ],
+    [
+     109,
+     60
+    ],
+    [
+     109,
+     166
+    ],
+    [
+     71,
+     166
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "surface": "grass",
+   "note": "Open grass with a sandy patch."
+  },
+  {
+   "id": "east-sand",
+   "kind": "sand",
+   "polygon": [
+    [
+     77,
+     65
+    ],
+    [
+     85,
+     65
+    ],
+    [
+     87,
+     74
+    ],
+    [
+     85,
+     87
+    ],
+    [
+     77,
+     87
+    ],
+    [
+     75,
+     78
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye"
+  },
+  {
+   "id": "garden-n",
+   "kind": "garden",
+   "polygon": [
+    [
+     20,
+     78
+    ],
+    [
+     43,
+     77
+    ],
+    [
+     44,
+     84
+    ],
+    [
+     41,
+     93
+    ],
+    [
+     36,
+     101
+    ],
+    [
+     30,
+     108
+    ],
+    [
+     20,
+     108
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred"
+  },
+  {
+   "id": "garden-s",
+   "kind": "garden",
+   "polygon": [
+    [
+     21,
+     125
+    ],
+    [
+     31,
+     126
+    ],
+    [
+     39,
+     137
+    ],
+    [
+     42,
+     142
+    ],
+    [
+     36,
+     145
+    ],
+    [
+     31,
+     150
+    ],
+    [
+     30,
+     158
+    ],
+    [
+     21,
+     158
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred"
+  },
+  {
+   "id": "drive-island",
+   "kind": "garden",
+   "polygon": [
+    [
+     42.4,
+     104.5
+    ],
+    [
+     42.4,
+     127.6
+    ],
+    [
+     40.4,
+     127.2
+    ],
+    [
+     36.6,
+     120.5
+    ],
+    [
+     36.6,
+     112.5
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "note": "Kerbed Miyawaki Forest bed with red sign board (photo). "
+  },
+  {
+   "id": "entrance-fountain",
+   "kind": "fountain",
+   "polygon": [
+    [
+     42.2,
+     158
+    ],
+    [
+     30.5,
+     158
+    ],
+    [
+     30.8,
+     155
+    ],
+    [
+     31.6,
+     152.1
+    ],
+    [
+     32.9,
+     149.4
+    ],
+    [
+     34.7,
+     147
+    ],
+    [
+     36.9,
+     145.1
+    ],
+    [
+     39.5,
+     143.7
+    ],
+    [
+     42.2,
+     142.8
+    ]
+   ],
+   "confidence": "confirmed",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "note": "Dark stone basin sloping toward the forecourt, five white jets, curved clipped hedge behind. Drone photo, Apr 2023."
+  },
+  {
+   "id": "inner-court",
+   "kind": "paved_court",
+   "polygon": [
+    [
+     -32,
+     87
+    ],
+    [
+     -6,
+     87
+    ],
+    [
+     -6,
+     123
+    ],
+    [
+     -32,
+     123
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "surface": "patterned stone/grass paving"
+  },
+  {
+   "id": "inner-court-s",
+   "kind": "paved_court",
+   "polygon": [
+    [
+     -32,
+     123
+    ],
+    [
+     -17,
+     123
+    ],
+    [
+     -17,
+     159
+    ],
+    [
+     -32,
+     159
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "surface": "paving"
+  },
+  {
+   "id": "south-green-w",
+   "kind": "garden",
+   "polygon": [
+    [
+     -75,
+     170
+    ],
+    [
+     41,
+     170
+    ],
+    [
+     41,
+     180
+    ],
+    [
+     36,
+     184
+    ],
+    [
+     -62,
+     184
+    ],
+    [
+     -75,
+     189
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye"
+  },
+  {
+   "id": "south-green-e",
+   "kind": "garden",
+   "polygon": [
+    [
+     51,
+     170
+    ],
+    [
+     104,
+     170
+    ],
+    [
+     106,
+     190
+    ],
+    [
+     97,
+     186
+    ],
+    [
+     57,
+     185
+    ],
+    [
+     52,
+     180
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye"
+  },
+  {
+   "id": "median-w",
+   "kind": "hedge",
+   "polygon": [
+    [
+     -60,
+     191.5
+    ],
+    [
+     34,
+     191.5
+    ],
+    [
+     34,
+     193.5
+    ],
+    [
+     -60,
+     193.5
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye"
+  },
+  {
+   "id": "median-e",
+   "kind": "hedge",
+   "polygon": [
+    [
+     50,
+     193
+    ],
+    [
+     89,
+     193
+    ],
+    [
+     89,
+     195
+    ],
+    [
+     50,
+     195
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye"
+  },
+  {
+   "id": "parking",
+   "kind": "parking",
+   "polygon": [
+    [
+     45,
+     203
+    ],
+    [
+     99,
+     203
+    ],
+    [
+     99,
+     250
+    ],
+    [
+     45,
+     250
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "surface": "paving",
+   "note": "Four double rows split by planted strips at z about 220 and 237."
+  },
+  {
+   "id": "south-lawn",
+   "kind": "lawn",
+   "polygon": [
+    [
+     -40,
+     203
+    ],
+    [
+     36,
+     203
+    ],
+    [
+     36,
+     250
+    ],
+    [
+     -40,
+     250
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "surface": "grass"
+  },
+  {
+   "id": "south-yard",
+   "kind": "bare_ground",
+   "polygon": [
+    [
+     -80,
+     204
+    ],
+    [
+     -52,
+     204
+    ],
+    [
+     -52,
+     250
+    ],
+    [
+     -80,
+     250
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye"
+  },
+  {
+   "id": "annex-ground",
+   "kind": "rough_ground",
+   "polygon": [
+    [
+     -105,
+     -138
+    ],
+    [
+     -81,
+     -138
+    ],
+    [
+     -81,
+     -64
+    ],
+    [
+     -105,
+     -64
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye"
+  },
+  {
+   "id": "field-west",
+   "kind": "farmland",
+   "polygon": [
+    [
+     -108,
+     20
+    ],
+    [
+     -79,
+     20
+    ],
+    [
+     -79,
+     183
+    ],
+    [
+     -108,
+     183
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "surroundings",
+   "note": "Crop field between the warehouses and the west wall, outside the campus in OSM."
+  },
+  {
+   "id": "farmland-east",
+   "kind": "farmland",
+   "polygon": [
+    [
+     126,
+     -600
+    ],
+    [
+     540,
+     -600
+    ],
+    [
+     540,
+     640
+    ],
+    [
+     126,
+     640
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "surroundings"
+  },
+  {
+   "id": "scrub-north",
+   "kind": "scrub",
+   "polygon": [
+    [
+     -135,
+     -440
+    ],
+    [
+     118,
+     -440
+    ],
+    [
+     118,
+     -180
+    ],
+    [
+     -135,
+     -180
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "surroundings"
+  },
+  {
+   "id": "scrub-west",
+   "kind": "scrub",
+   "polygon": [
+    [
+     -200,
+     -178
+    ],
+    [
+     -111,
+     -178
+    ],
+    [
+     -111,
+     -60
+    ],
+    [
+     -200,
+     -60
+    ]
+   ],
+   "confidence": "inferred",
+   "source": "Esri World Imagery (2023-02-27, 2024-03-08, 2025-01-25), traced by eye",
+   "zone": "surroundings"
+  },
+  {
+   "id": "osm-261147322",
+   "kind": "park",
+   "polygon": [
+    [
+     -473.0,
+     35.4
+    ],
+    [
+     -560.0,
+     -315.9
+    ],
+    [
+     -560.0,
+     45.8
+    ]
+   ],
+   "confidence": "confirmed",
+   "source": "OSM way 261147322",
+   "name": "Tau Devilal Park",
+   "zone": "surroundings"
+  },
+  {
+   "id": "osm-261147330",
+   "kind": "park",
+   "polygon": [
+    [
+     -441.9,
+     340.3
+    ],
+    [
+     -402.3,
+     314.2
+    ],
+    [
+     -390.0,
+     284.8
+    ],
+    [
+     -418.4,
+     184.7
+    ],
+    [
+     -484.6,
+     186.3
+    ],
+    [
+     -461.1,
+     285.9
+    ],
+    [
+     -560.0,
+     311.1
+    ],
+    [
+     -560.0,
+     370.9
+    ]
+   ],
+   "confidence": "confirmed",
+   "source": "OSM way 261147330",
+   "name": null,
+   "zone": "surroundings"
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "tower-site",
+   "kind": "yard",
+   "polygon": [
+    [
+     51.5,
+     159
+    ],
+    [
+     51.5,
+     84
+    ],
+    [
+     52.9,
+     80
+    ],
+    [
+     71,
+     80
+    ],
+    [
+     71,
+     159
+    ]
+   ],
+   "note": "Building site inside its white hoarding."
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "volleyball-lawn",
+   "kind": "sand",
+   "polygon": [
+    [
+     -19,
+     3.6
+    ],
+    [
+     -8.2,
+     3.6
+    ],
+    [
+     -8.2,
+     25.4
+    ],
+    [
+     -19,
+     25.4
+    ]
+   ]
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "bare-pitch",
+   "kind": "bare_ground",
+   "polygon": [
+    [
+     -15,
+     -9
+    ],
+    [
+     7,
+     -9
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     -15,
+     2
+    ]
+   ]
+  },
+  {
+   "confidence": "inferred",
+   "source": "Walking videos by visitors, June 2026; position and size inferred",
+   "id": "court-ramp",
+   "kind": "ramp",
+   "polygon": [
+    [
+     -31,
+     79
+    ],
+    [
+     -26,
+     79
+    ],
+    [
+     -26,
+     87
+    ],
+    [
+     -31,
+     87
+    ]
+   ]
+  }
+ ],
+ "trees": [
+  [
+   24.5,
+   36
+  ],
+  [
+   111,
+   183
+  ],
+  [
+   18,
+   204
+  ],
+  [
+   111.0,
+   2.0
+  ],
+  [
+   111.0,
+   9.8
+  ],
+  [
+   111.0,
+   17.6
+  ],
+  [
+   111.0,
+   25.3
+  ],
+  [
+   111.0,
+   33.1
+  ],
+  [
+   111.0,
+   40.9
+  ],
+  [
+   111.0,
+   48.7
+  ],
+  [
+   111.0,
+   56.4
+  ],
+  [
+   111.0,
+   64.2
+  ],
+  [
+   111.0,
+   72.0
+  ],
+  [
+   110.0,
+   95.0
+  ],
+  [
+   110.0,
+   105.0
+  ],
+  [
+   110.0,
+   115.0
+  ],
+  [
+   110.0,
+   125.0
+  ],
+  [
+   110.0,
+   135.0
+  ],
+  [
+   110.0,
+   145.0
+  ],
+  [
+   110.0,
+   155.0
+  ],
+  [
+   110.0,
+   165.0
+  ],
+  [
+   45.5,
+   -85.0
+  ],
+  [
+   45.5,
+   -75.5
+  ],
+  [
+   45.5,
+   -66.0
+  ],
+  [
+   45.5,
+   -56.5
+  ],
+  [
+   45.5,
+   -47.0
+  ],
+  [
+   45.5,
+   -37.5
+  ],
+  [
+   45.5,
+   -28.0
+  ],
+  [
+   45.5,
+   -8.0
+  ],
+  [
+   45.5,
+   0.8
+  ],
+  [
+   45.5,
+   9.5
+  ],
+  [
+   45.5,
+   18.2
+  ],
+  [
+   45.5,
+   27.0
+  ],
+  [
+   45.5,
+   35.8
+  ],
+  [
+   45.5,
+   44.5
+  ],
+  [
+   45.5,
+   53.2
+  ],
+  [
+   45.5,
+   62.0
+  ],
+  [
+   17.0,
+   62.0
+  ],
+  [
+   24.0,
+   62.2
+  ],
+  [
+   31.0,
+   62.5
+  ],
+  [
+   38.0,
+   62.8
+  ],
+  [
+   45.0,
+   63.0
+  ],
+  [
+   22.0,
+   76.0
+  ],
+  [
+   26.4,
+   76.0
+  ],
+  [
+   30.8,
+   76.0
+  ],
+  [
+   35.2,
+   76.0
+  ],
+  [
+   39.6,
+   76.0
+  ],
+  [
+   44.0,
+   76.0
+  ],
+  [
+   -77.5,
+   8.0
+  ],
+  [
+   -77.5,
+   16.1
+  ],
+  [
+   -77.6,
+   24.3
+  ],
+  [
+   -77.6,
+   32.4
+  ],
+  [
+   -77.6,
+   40.5
+  ],
+  [
+   -77.7,
+   48.7
+  ],
+  [
+   -77.7,
+   56.8
+  ],
+  [
+   -77.7,
+   64.9
+  ],
+  [
+   -77.8,
+   73.1
+  ],
+  [
+   -77.8,
+   81.2
+  ],
+  [
+   -77.8,
+   89.3
+  ],
+  [
+   -77.9,
+   97.5
+  ],
+  [
+   -77.9,
+   105.6
+  ],
+  [
+   -77.9,
+   113.7
+  ],
+  [
+   -78.0,
+   121.9
+  ],
+  [
+   -78.0,
+   130.0
+  ],
+  [
+   56.5,
+   -5.0
+  ],
+  [
+   56.5,
+   5.0
+  ],
+  [
+   56.5,
+   15.0
+  ],
+  [
+   56.5,
+   25.0
+  ],
+  [
+   57.5,
+   72.0
+  ],
+  [
+   114.0,
+   -150.0
+  ],
+  [
+   114.3,
+   -140.7
+  ],
+  [
+   114.7,
+   -131.3
+  ],
+  [
+   115.0,
+   -122.0
+  ],
+  [
+   -50.0,
+   176.0
+  ],
+  [
+   -42.0,
+   176.0
+  ],
+  [
+   -34.0,
+   176.0
+  ],
+  [
+   -26.0,
+   176.0
+  ],
+  [
+   -18.0,
+   176.0
+  ],
+  [
+   -10.0,
+   176.0
+  ],
+  [
+   -2.0,
+   176.0
+  ],
+  [
+   6.0,
+   176.0
+  ],
+  [
+   14.0,
+   176.0
+  ],
+  [
+   22.0,
+   176.0
+  ],
+  [
+   30.0,
+   176.0
+  ],
+  [
+   38.0,
+   176.0
+  ],
+  [
+   56.0,
+   181.0
+  ],
+  [
+   60.2,
+   181.0
+  ],
+  [
+   64.5,
+   181.0
+  ],
+  [
+   68.8,
+   181.0
+  ],
+  [
+   73.0,
+   181.0
+  ],
+  [
+   77.2,
+   181.0
+  ],
+  [
+   81.5,
+   181.0
+  ],
+  [
+   85.8,
+   181.0
+  ],
+  [
+   90.0,
+   181.0
+  ],
+  [
+   -55.0,
+   190.0
+  ],
+  [
+   -45.1,
+   190.2
+  ],
+  [
+   -35.2,
+   190.4
+  ],
+  [
+   -25.3,
+   190.7
+  ],
+  [
+   -15.4,
+   190.9
+  ],
+  [
+   -5.6,
+   191.1
+  ],
+  [
+   4.3,
+   191.3
+  ],
+  [
+   14.2,
+   191.6
+  ],
+  [
+   24.1,
+   191.8
+  ],
+  [
+   34.0,
+   192.0
+  ],
+  [
+   53.0,
+   192.0
+  ],
+  [
+   59.6,
+   192.2
+  ],
+  [
+   66.2,
+   192.4
+  ],
+  [
+   72.8,
+   192.6
+  ],
+  [
+   79.4,
+   192.8
+  ],
+  [
+   86.0,
+   193.0
+  ],
+  [
+   -32.0,
+   249.0
+  ],
+  [
+   -25.6,
+   249.2
+  ],
+  [
+   -19.2,
+   249.4
+  ],
+  [
+   -12.8,
+   249.6
+  ],
+  [
+   -6.4,
+   249.8
+  ],
+  [
+   0.0,
+   250.0
+  ],
+  [
+   48.0,
+   220.0
+  ],
+  [
+   59.8,
+   220.0
+  ],
+  [
+   71.5,
+   220.0
+  ],
+  [
+   83.2,
+   220.0
+  ],
+  [
+   95.0,
+   220.0
+  ],
+  [
+   48.0,
+   237.0
+  ],
+  [
+   59.8,
+   237.0
+  ],
+  [
+   71.5,
+   237.0
+  ],
+  [
+   83.2,
+   237.0
+  ],
+  [
+   95.0,
+   237.0
+  ],
+  [
+   48.0,
+   251.0
+  ],
+  [
+   56.3,
+   251.0
+  ],
+  [
+   64.7,
+   251.0
+  ],
+  [
+   73.0,
+   251.0
+  ],
+  [
+   81.3,
+   251.0
+  ],
+  [
+   89.7,
+   251.0
+  ],
+  [
+   98.0,
+   251.0
+  ],
+  [
+   40.0,
+   107.0
+  ],
+  [
+   42.0,
+   113.5
+  ],
+  [
+   30,
+   92
+  ],
+  [
+   38,
+   85
+  ],
+  [
+   29,
+   135
+  ],
+  [
+   25,
+   130
+  ],
+  [
+   39.6,
+   110
+  ],
+  [
+   40.6,
+   115
+  ],
+  [
+   39,
+   121
+  ]
+ ]
+}

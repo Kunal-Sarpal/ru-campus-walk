@@ -1,0 +1,358 @@
+import { useGame } from '../state/store'
+import { env, useEnv, wetness } from './envState'
+import { smoothstep, sunTimes } from './sun'
+
+/**
+ * All sound is synthesised here; nothing is loaded. The context is created on the first tap, click or
+ * key press, never earlier, and is suspended while muted or while the tab is hidden.
+ */
+
+export type Surface = 'stone' | 'grass' | 'wood' | 'carpet' | 'gravel'
+export type Chime = 'tap' | 'collect' | 'success'
+
+/** The highway runs north-south, west of the campus. */
+const HIGHWAY_X = -300
+const FULL_VOLUME = 0.8
+
+interface Bed { gain: GainNode; pan?: StereoPannerNode }
+interface Graph {
+  ctx: AudioContext
+  master: GainNode
+  outdoor: GainNode
+  muffle: BiquadFilterNode
+  near: GainNode
+  white: AudioBuffer
+  brown: AudioBuffer
+  rain: Bed
+  patter: Bed
+  crickets: Bed
+  highway: Bed
+}
+
+let graph: Graph | null = null
+let gestured = false
+let nextUpdate = 0
+let nextBird = 0
+let nextTruck = 0
+let nextThunder = 0
+
+const between = (a: number, b: number) => a + Math.random() * (b - a)
+
+/** Seconds of noise that loop without a click: the tail is cross-faded into the head. */
+function noiseBuffer(ctx: AudioContext, seconds: number, colour: 'white' | 'brown'): AudioBuffer {
+  const length = Math.floor(ctx.sampleRate * seconds)
+  const fade = Math.floor(ctx.sampleRate * 0.25)
+  const raw = new Float32Array(length + fade)
+  let last = 0
+  for (let i = 0; i < raw.length; i++) {
+    const white = Math.random() * 2 - 1
+    last = (last + 0.02 * white) / 1.02
+    raw[i] = colour === 'white' ? white * 0.6 : last * 3.5
+  }
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
+  const out = buffer.getChannelData(0)
+  for (let i = 0; i < length; i++) {
+    const t = i / fade
+    out[i] = t < 1 ? raw[i] * Math.sqrt(t) + raw[length + i] * Math.sqrt(1 - t) : raw[i]
+  }
+  return buffer
+}
+
+/** Three insects, each chirping in bursts whose period divides the loop length exactly. */
+function cricketBuffer(ctx: AudioContext): AudioBuffer {
+  const seconds = 3
+  const buffer = ctx.createBuffer(2, ctx.sampleRate * seconds, ctx.sampleRate)
+  const voices = [
+    { pitch: 4180, period: 0.6, pulses: 4, start: 0.05, level: 0.5, side: 0.25 },
+    { pitch: 4520, period: 0.75, pulses: 3, start: 0.3, level: 0.35, side: 0.8 },
+    { pitch: 3890, period: 1, pulses: 5, start: 0.55, level: 0.28, side: 0.55 },
+  ]
+  for (let channel = 0; channel < 2; channel++) {
+    const out = buffer.getChannelData(channel)
+    for (const v of voices) {
+      const level = v.level * (channel ? v.side : 1 - v.side)
+      for (let i = 0; i < out.length; i++) {
+        const t = i / ctx.sampleRate
+        const pulse = ((t - v.start + v.period) % v.period) / 0.034
+        if (pulse >= v.pulses) continue
+        const swell = Math.sin((pulse % 1) * Math.PI)
+        out[i] += Math.sin(t * v.pitch * Math.PI * 2) * swell * swell * level
+      }
+    }
+  }
+  return buffer
+}
+
+function build(): Graph {
+  const ctx = new AudioContext({ latencyHint: 'interactive' })
+  const gain = (value: number, to: AudioNode) => {
+    const node = ctx.createGain()
+    node.gain.value = value
+    node.connect(to)
+    return node
+  }
+  const filter = (type: BiquadFilterType, frequency: number, to: AudioNode, q = 0.7) => {
+    const node = ctx.createBiquadFilter()
+    node.type = type
+    node.frequency.value = frequency
+    node.Q.value = q
+    node.connect(to)
+    return node
+  }
+  const loop = (buffer: AudioBuffer, to: AudioNode, rate = 1) => {
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    source.loop = true
+    source.playbackRate.value = rate
+    source.connect(to)
+    source.start(0, Math.random() * buffer.duration)
+  }
+
+  const limiter = ctx.createDynamicsCompressor()
+  limiter.threshold.value = -14
+  limiter.connect(ctx.destination)
+  const master = gain(0, limiter)
+  const near = gain(1, master)
+  const muffle = filter('lowpass', 18000, master)
+  const outdoor = gain(1, muffle)
+
+  const white = noiseBuffer(ctx, 5, 'white')
+  const brown = noiseBuffer(ctx, 7, 'brown')
+
+  const rain = gain(0, outdoor)
+  loop(white, filter('highpass', 900, filter('lowpass', 7200, rain)))
+  const patter = gain(0, outdoor)
+  loop(brown, filter('bandpass', 420, patter, 0.5), 1.3)
+  const crickets = gain(0, outdoor)
+  loop(cricketBuffer(ctx), crickets)
+  const pan = ctx.createStereoPanner()
+  pan.connect(outdoor)
+  const highway = gain(0, pan)
+  loop(brown, filter('lowpass', 210, highway), 0.8)
+
+  return {
+    ctx, master, outdoor, muffle, near, white, brown,
+    rain: { gain: rain }, patter: { gain: patter }, crickets: { gain: crickets }, highway: { gain: highway, pan },
+  }
+}
+
+/** Play only when allowed: after a gesture, not muted, tab visible. */
+function sync(): void {
+  const { muted } = useGame.getState()
+  const play = gestured && !muted && !document.hidden
+  if (play && !graph) {
+    if (typeof AudioContext === 'undefined') return
+    graph = build()
+    const now = graph.ctx.currentTime
+    nextBird = now + 1.5
+    nextTruck = now + between(8, 20)
+    nextThunder = now + between(12, 30)
+  }
+  if (!graph) return
+  const { ctx, master } = graph
+  const t = ctx.currentTime
+  master.gain.cancelScheduledValues(t)
+  if (play) {
+    void ctx.resume().catch(() => {}) // refused until the next gesture, which calls sync again
+    master.gain.setTargetAtTime(FULL_VOLUME, t, 0.25)
+  } else {
+    // Silence first: suspending alone would let the queued tail out when sound returns.
+    master.gain.setValueAtTime(0, t)
+    void ctx.suspend().catch(() => {})
+  }
+}
+
+const audible = () => (graph && graph.ctx.state === 'running' && !useGame.getState().muted ? graph : null)
+
+/** One enveloped tone that glides between pitches and frees its nodes when it ends. */
+function tone(
+  g: Graph, to: AudioNode, at: number, pitches: number[], length: number, level: number,
+  type: OscillatorType = 'sine',
+): void {
+  const osc = g.ctx.createOscillator()
+  const amp = g.ctx.createGain()
+  osc.type = type
+  osc.frequency.setValueAtTime(pitches[0], at)
+  for (let i = 1; i < pitches.length; i++) {
+    osc.frequency.linearRampToValueAtTime(pitches[i], at + (length * i) / (pitches.length - 1))
+  }
+  amp.gain.setValueAtTime(0, at)
+  amp.gain.linearRampToValueAtTime(level, at + Math.min(0.02, length * 0.25))
+  amp.gain.exponentialRampToValueAtTime(0.0001, at + length)
+  osc.connect(amp).connect(to)
+  osc.onended = () => amp.disconnect()
+  osc.start(at)
+  osc.stop(at + length + 0.02)
+}
+
+function burst(
+  g: Graph, to: AudioNode, at: number, buffer: AudioBuffer, type: BiquadFilterType, frequency: number,
+  attack: number, length: number, level: number,
+): void {
+  const source = g.ctx.createBufferSource()
+  const filter = g.ctx.createBiquadFilter()
+  const amp = g.ctx.createGain()
+  source.buffer = buffer
+  source.loop = true
+  filter.type = type
+  filter.frequency.value = frequency
+  amp.gain.setValueAtTime(0, at)
+  amp.gain.linearRampToValueAtTime(level, at + attack)
+  amp.gain.exponentialRampToValueAtTime(0.0001, at + length)
+  source.connect(filter).connect(amp).connect(to)
+  source.onended = () => amp.disconnect()
+  source.start(at, Math.random() * buffer.duration)
+  source.stop(at + length + 0.02)
+}
+
+/** A short phrase from one of the common campus birds, somewhere around the listener. */
+function bird(g: Graph, at: number, level: number): void {
+  const pan = g.ctx.createStereoPanner()
+  pan.pan.value = between(-0.9, 0.9)
+  pan.connect(g.outdoor)
+  const loud = level * between(0.35, 1)
+  const season = useEnv.getState().season
+  const pick = Math.random()
+  let end = at
+  if (pick < 0.45) { // sparrow
+    for (let i = 0, n = 2 + Math.floor(Math.random() * 5); i < n; i++, end += between(0.11, 0.2)) {
+      const p = between(3300, 4300)
+      tone(g, pan, end, [p, p * 1.25, p * 0.9], between(0.05, 0.08), 0.07 * loud)
+    }
+  } else if (pick < 0.72) { // bulbul
+    for (const p of [2100, 2650, 1900, 2350].slice(0, 2 + Math.floor(Math.random() * 3))) {
+      tone(g, pan, end, [p, p * 1.12, p * 0.96], 0.14, 0.06 * loud)
+      end += between(0.15, 0.21)
+    }
+  } else if (pick < 0.88 || season === 'winter' || season === 'autumn') { // dove
+    for (const length of [0.22, 0.2, 0.42]) {
+      tone(g, pan, end, [470, 540, 450], length, 0.06 * loud)
+      end += length + 0.1
+    }
+  } else { // koel, a rising call of the hot months
+    for (let i = 0; i < 4; i++, end += 0.62) {
+      const p = 680 + i * 70
+      tone(g, pan, end, [p, p * 1.1, p * 1.65, p * 1.5], 0.45, (0.035 + i * 0.012) * loud)
+    }
+  }
+  const last = g.ctx.createConstantSource() // releases the panner once the phrase is over
+  last.onended = () => pan.disconnect()
+  last.start(at)
+  last.stop(end + 1)
+}
+
+/** Bird activity through the day: a dawn chorus, a quiet noon, an evening return, silence at night. */
+export function birdActivity(hour: number, day: number): number {
+  const { sunrise, sunset } = sunTimes(day)
+  if (hour < sunrise - 0.7 || hour > sunset + 0.4) return 0
+  const dawn = smoothstep(sunrise - 0.7, sunrise, hour) * (1 - 0.7 * smoothstep(sunrise + 1, sunrise + 3.5, hour))
+  const dusk = 0.5 * smoothstep(sunset - 2, sunset - 0.5, hour)
+  return Math.min(1, dawn + dusk) * (1 - smoothstep(sunset - 0.1, sunset + 0.4, hour))
+}
+
+function update(): void {
+  const g = audible()
+  if (!g) return
+  const now = g.ctx.currentTime
+  if (now < nextUpdate) return
+  nextUpdate = now + 0.1
+  const glide = (param: AudioParam, value: number, seconds = 0.3) => param.setTargetAtTime(value, now, seconds)
+
+  glide(g.muffle.frequency, 18000 * (550 / 18000) ** env.shelter, 0.12)
+  glide(g.outdoor.gain, 1 - 0.45 * env.shelter, 0.12)
+
+  const gust = 0.85 + 0.15 * Math.sin(env.elapsed * 0.37) * Math.sin(env.elapsed * 0.11)
+  glide(g.rain.gain.gain, env.rain * 0.15 * gust)
+  glide(g.patter.gain.gain, env.rain * 0.3)
+  const { sunrise, sunset } = sunTimes(env.day)
+  const night = 1 - smoothstep(sunrise - 0.8, sunrise, env.hour) * (1 - smoothstep(sunset, sunset + 0.9, env.hour))
+  const seasonal = useEnv.getState().season === 'winter' ? 0.45 : 1
+  glide(g.crickets.gain.gain, night * seasonal * (1 - 0.8 * env.rain) * (1 - 0.4 * env.fog) * 0.05)
+
+  const away = Math.abs(env.eyeX - HIGHWAY_X)
+  // Fog carries low sound; deep night has less traffic but nothing to hide it.
+  glide(g.highway.gain.gain, (0.34 / (1 + away / 180)) * (1 + 0.2 * env.fog))
+  if (g.highway.pan) glide(g.highway.pan.pan, -Math.cos(env.viewAzimuth) * 0.7 * Math.sign(env.eyeX - HIGHWAY_X || 1))
+
+  if (now >= nextTruck) {
+    nextTruck = now + between(9, 32)
+    burst(g, g.highway.gain, now, g.brown, 'lowpass', between(150, 340), 2.4, 6.5, between(0.5, 1.3))
+  }
+  if (now >= nextThunder) {
+    nextThunder = now + between(22, 60)
+    if (env.rain > 0.6) burst(g, g.outdoor, now, g.brown, 'lowpass', between(70, 130), between(0.2, 0.9), between(4, 7), between(0.35, 0.8))
+  }
+  if (now >= nextBird) {
+    const activity = birdActivity(env.hour, env.day) * (1 - 0.9 * env.rain) * (1 - 0.5 * env.fog)
+    if (activity > 0.04) bird(g, now + 0.02, 0.4 + 0.6 * activity)
+    nextBird = now + between(0.5, 2.2) / Math.max(0.12, activity)
+  }
+}
+
+const STEP: Record<Surface, { crunch: number; tone: number; crisp: number; body: number }> = {
+  stone: { crunch: 0.05, tone: 2100, crisp: 0.07, body: 0.16 },
+  wood: { crunch: 0.035, tone: 1300, crisp: 0.07, body: 0.24 },
+  grass: { crunch: 0.06, tone: 3200, crisp: 0.14, body: 0.06 },
+  gravel: { crunch: 0.1, tone: 2700, crisp: 0.15, body: 0.08 },
+  carpet: { crunch: 0.02, tone: 700, crisp: 0.08, body: 0.1 },
+}
+
+/** Play one soft footfall. Call it once per stride; `strength` is about 1 walking, 1.5 running. */
+export function footstep(surface: Surface = 'stone', strength = 1): void {
+  const g = audible()
+  if (!g) return
+  const at = g.ctx.currentTime
+  const s = STEP[surface]
+  const level = 1.8 * Math.min(2, Math.max(0, strength)) * between(0.8, 1.1)
+  if (level <= 0) return
+  burst(g, g.near, at, g.white, 'bandpass', s.tone * between(0.85, 1.15), 0.006, s.crisp, s.crunch * level)
+  tone(g, g.near, at, [between(95, 115), 55], 0.08, s.body * level)
+  const splash = wetness.current * (1 - env.shelter)
+  if (splash > 0.3) burst(g, g.near, at + 0.015, g.white, 'highpass', between(2600, 3800), 0.02, 0.16, 0.045 * splash * level)
+}
+
+/** Small interface sounds, unaffected by indoor muffling. */
+export function uiChime(kind: Chime = 'tap'): void {
+  const g = audible()
+  if (!g) return
+  const at = g.ctx.currentTime
+  if (kind === 'tap') { tone(g, g.near, at, [880, 860], 0.09, 0.07); return }
+  const notes = kind === 'collect' ? [784, 1175] : [587, 740, 880, 1175]
+  notes.forEach((pitch, i) => {
+    tone(g, g.near, at + i * 0.09, [pitch, pitch], 0.5, 0.08)
+    tone(g, g.near, at + i * 0.09, [pitch * 2, pitch * 2], 0.25, 0.02)
+  })
+}
+
+const GESTURES = ['pointerdown', 'pointerup', 'keydown'] as const
+let users = 0
+let detach: (() => void) | null = null
+
+function onGesture(): void {
+  gestured = true
+  if (!graph || graph.ctx.state !== 'running') sync()
+}
+
+/** Listen for the first gesture, muting and tab changes. Returns the undo. The Environment calls this. */
+function attach(): () => void {
+  if (users++ === 0) {
+    for (const type of GESTURES) window.addEventListener(type, onGesture, { passive: true, capture: true })
+    document.addEventListener('visibilitychange', sync)
+    const stop = useGame.subscribe((now, before) => { if (now.muted !== before.muted) sync() })
+    detach = () => {
+      for (const type of GESTURES) window.removeEventListener(type, onGesture, { capture: true })
+      document.removeEventListener('visibilitychange', sync)
+      stop()
+      void graph?.ctx.close().catch(() => {})
+      graph = null
+      nextUpdate = 0
+    }
+  }
+  return () => {
+    if (--users > 0) return
+    detach?.()
+    detach = null
+  }
+}
+
+export const audio = { attach, update }

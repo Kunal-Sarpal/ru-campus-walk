@@ -1,0 +1,134 @@
+import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import { useGame } from '../state/store'
+import { input, onInputCleared, press } from './input'
+import { clamp, joystickVector } from './logic'
+import { dismountBicycle, standUp, usePlayerState } from './state'
+import './player.css'
+
+/** Finger travel for full speed, in CSS pixels. */
+const REACH = 52
+/** Half the drawn base, kept inside the zone so it is never cut off by the screen edge. */
+const HALF = 62
+
+function Joystick() {
+  const zone = useRef<HTMLDivElement>(null)
+  const base = useRef<HTMLDivElement>(null)
+  const knob = useRef<HTMLDivElement>(null)
+  const finger = useRef<{ id: number; x: number; y: number } | null>(null)
+
+  const release = () => {
+    finger.current = null
+    input.stick.x = input.stick.y = 0
+    base.current?.style.removeProperty('transform')
+    base.current?.removeAttribute('data-active')
+    knob.current?.style.removeProperty('transform')
+  }
+  useEffect(() => {
+    const stop = onInputCleared(release)
+    return () => {
+      stop()
+      release()
+    }
+  }, [])
+
+  const down = (e: PointerEvent) => {
+    if (finger.current || !zone.current || !base.current) return
+    e.preventDefault()
+    zone.current.setPointerCapture(e.pointerId)
+    // The stick appears under the thumb, wherever it lands in the zone.
+    const area = zone.current.getBoundingClientRect()
+    const rest = base.current.getBoundingClientRect()
+    const x = clamp(e.clientX, area.left + HALF, area.right - HALF)
+    const y = clamp(e.clientY, area.top + HALF, area.bottom - HALF)
+    finger.current = { id: e.pointerId, x, y }
+    base.current.style.transform =
+      `translate(${x - (rest.left + rest.width / 2)}px, ${y - (rest.top + rest.height / 2)}px)`
+    base.current.setAttribute('data-active', '')
+    drag(e)
+  }
+  const drag = (e: PointerEvent) => {
+    const f = finger.current
+    if (!f || f.id !== e.pointerId || !knob.current) return
+    const dx = e.clientX - f.x
+    const dy = e.clientY - f.y
+    joystickVector(input.stick, dx, dy, REACH)
+    const k = Math.min(1, REACH / (Math.hypot(dx, dy) || 1))
+    knob.current.style.transform = `translate(${dx * k}px, ${dy * k}px)`
+  }
+  const up = (e: PointerEvent) => { if (finger.current?.id === e.pointerId) release() }
+
+  return (
+    <div
+      ref={zone} className="pl-stick-zone" aria-hidden="true"
+      onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}
+    >
+      <div ref={base} className="pl-stick"><div ref={knob} className="pl-knob" /></div>
+    </div>
+  )
+}
+
+interface PadProps { name: string; className: string; onPress: () => void; pressed?: boolean; disabled?: boolean; children: ReactNode }
+
+/** A press can open a panel under the finger. The click the browser sends when that finger lifts must not choose something in it. */
+export function dropClick(pointer: number) {
+  const drop = (e: MouseEvent) => {
+    if ((e as MouseEvent & { pointerId?: number }).pointerId !== pointer) return
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  window.addEventListener('click', drop, true)
+  window.addEventListener('pointerdown', () => window.removeEventListener('click', drop, true), { capture: true, once: true })
+}
+
+/** Acts on touch-down. Browsers send no click for a second finger, so a click handler would fail while walking. */
+function Pad({ name, className, onPress, pressed, disabled, children }: PadProps) {
+  return (
+    <button
+      type="button" className={`pl-pad ${className}`} aria-label={name} aria-pressed={pressed} disabled={disabled}
+      onPointerDown={(e) => { e.preventDefault(); dropClick(e.pointerId); onPress() }}
+      onClick={(e) => { if (e.detail === 0) onPress() }}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>
+    </button>
+  )
+}
+
+/** On-screen joystick and buttons. Render once, outside the canvas. Shows only for touch input. */
+export function TouchControls() {
+  const touch = usePlayerState((s) => s.touch)
+  const blocked = usePlayerState((s) => s.inputBlocked)
+  const prompt = usePlayerState((s) => s.prompt)
+  const running = usePlayerState((s) => s.runLocked)
+  const sitting = usePlayerState((s) => s.sitting)
+  const riding = usePlayerState((s) => s.riding !== null)
+  const view = useGame((s) => s.view)
+  if (!touch || blocked) return null
+  const leave = sitting ? 'Stand up' : riding ? 'Get off bicycle' : null
+  return (
+    <div className="pl-controls" onContextMenu={(e) => e.preventDefault()}>
+      <Joystick />
+      <div className="pl-pads">
+        <Pad
+          name={view === 'first' ? 'Switch to third-person view' : 'Switch to first-person view'}
+          className="pl-view" onPress={() => press('view')}
+        >
+          <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" />
+        </Pad>
+        {leave && (
+          <Pad name={leave} className="pl-leave" onPress={sitting ? standUp : dismountBicycle}>
+            <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />
+          </Pad>
+        )}
+        <Pad name="Run" className="pl-run" pressed={running} onPress={() => usePlayerState.setState((s) => ({ runLocked: !s.runLocked }))}>
+          <path d="M5 6l6 6-6 6M12.5 6l6 6-6 6" />
+        </Pad>
+        <Pad name={prompt ? prompt.label : 'Nothing to use here'} className="pl-use" disabled={!prompt} onPress={() => press('interact')}>
+          <path d="M9 11.5V5a1.6 1.6 0 0 1 3.2 0v5.2l5 1c1.3.3 2 1.3 1.8 2.6l-.7 4.1A3.6 3.6 0 0 1 14.7 21h-2.5a4 4 0 0 1-3.2-1.6L5.3 14.4c-.8-1.3.8-2.7 2-1.7L9 14" />
+        </Pad>
+        <Pad name="Jump" className="pl-jump" disabled={sitting || riding} onPress={() => press('jump')}>
+          <path d="M12 15.5V4M6.5 9.5L12 4l5.5 5.5M5 20h14" />
+        </Pad>
+      </div>
+    </div>
+  )
+}

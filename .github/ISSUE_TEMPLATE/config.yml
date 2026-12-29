@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Play the game
+    url: https://ru-campus-walk.vercel.app
+    about: Check whether it still happens on the live version

@@ -6,10 +6,24 @@
     <meta name="description" content="An unofficial, student-made walkable 3D replica of the Rishihood University campus." />
     <meta name="theme-color" content="#a5523f" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preload" as="image" href="/src/ui/gate.webp" fetchpriority="high" />
     <title>Rishihood Campus World (unofficial)</title>
+    <style>
+      /* The first thing on screen, before any script or stylesheet. It gives way as soon as the menu is there. */
+      #boot { position: fixed; inset: 0; display: flex; padding: 24px clamp(12px, 4vw, 72px); background: #b9c4c6 url('/src/ui/gate.webp') center / cover; font-family: "Segoe UI", "Helvetica Neue", system-ui, Arial, sans-serif; color: #1c1815; }
+      #root:not(:empty) ~ #boot { display: none; }
+      #boot div { margin: auto auto auto 0; box-sizing: border-box; width: min(480px, 100%); padding: 20px; border: 8px solid #a5523f; border-radius: 4px; background: #f1e9d8; }
+      #boot h1 { margin: 0 0 8px; font-size: clamp(28px, 7.4vw, 42px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 750; color: #c3202f; }
+      #boot p { margin: 0; font-size: 17px; line-height: 1.4; }
+      #boot i { display: block; height: 12px; margin-top: 16px; border: 2px solid #a5523f; border-radius: 3px; background: linear-gradient(90deg, #c3202f 35%, #fff 35%) 0 0 / 285% 100%; animation: boot 1.4s ease-in-out infinite alternate; }
+      @keyframes boot { from { background-position: 100% 0; } to { background-position: 0 0; } }
+      @media (max-width: 600px) { #boot div { margin: auto 0 0; } }
+      @media (prefers-reduced-motion: reduce) { #boot i { animation: none; } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot"><div role="status"><h1>First day at Rishihood</h1><p>Opening the gates&hellip;</p><i></i></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

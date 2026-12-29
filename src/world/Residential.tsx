@@ -4,6 +4,7 @@ import type { Group } from 'three'
 import { Batch, BatchMesh, KitClock, skipFine, type MatKey } from '../kit'
 import { sitAt, useInteractable } from '../player'
 import { useZone } from '../stage'
+import { Later } from './Later'
 import { ARENA, NEW_HOSTEL, OLD_HOSTEL, PUSHPA_DEVI, R1, type Box2, type Building } from './buildings'
 import { away, outlook } from './nearInteriors'
 import { Entrance, frameDoors } from './residential/Entrances'
@@ -28,9 +29,16 @@ const SMALL_FROM = 105
 const MIDDLING: ReadonlySet<string> = new Set<MatKey>(['plastic', 'jali', 'lampGlow'])
 const MIDDLING_FROM = 170
 
+// One batch per place, so whatever is out of view costs nothing.
+const R1_BOX = { ...R1.rect, x1: PUSHPA_DEVI.rect.x1 }
+const r1 = () => make(buildR1, (b) => frameDoors(b, R1), (b) => frameDoors(b, PUSHPA_DEVI))
+const old = () => make(buildOldHostel, (b) => frameDoors(b, OLD_HOSTEL))
+const fresh = () => make(buildNewHostel, (b) => frameDoors(b, NEW_HOSTEL))
+const arena = () => make(buildArena, buildChai, (b) => frameDoors(b, ARENA))
+
 /** One building's shell. Left out when walls hide it, and without its small things from far off. Its colliders always stay. */
-function Shell({ batch, rect, doors }: { batch: Batch; rect: Box2; doors: Building['doors'] }) {
-  const root = useRef<Group>(null)
+function Shell({ build, rect, doors }: { build: () => Batch; rect: Box2; doors: Building['doors'] }) {
+  const root = useRef<Group>(null), batch = useMemo(build, [build])
   useFrame(({ camera }) => {
     const g = root.current
     if (!g) return
@@ -61,24 +69,17 @@ function Seat({ chair: { p, r }, id }: { chair: Chair; id: string }) {
 
 /** Shells of the three hostels, Pushpa Devi Dining Hall and Learners Arena, with the covered Chai Adda corner. */
 export default function Residential() {
-  // One batch per place, so whatever is out of view costs nothing.
-  const [r1, old, fresh, arena] = useMemo(() => [
-    make(buildR1, (b) => frameDoors(b, R1), (b) => frameDoors(b, PUSHPA_DEVI)),
-    make(buildOldHostel, (b) => frameDoors(b, OLD_HOSTEL)),
-    make(buildNewHostel, (b) => frameDoors(b, NEW_HOSTEL)),
-    make(buildArena, buildChai, (b) => frameDoors(b, ARENA)),
-  ], [])
   // Under the arena: no rain and a lit ceiling, though two sides are open.
   useZone({ min: [CHAI.x0, 0, CHAI.z0], max: [CHAI.x1, SOFFIT, CHAI.z1], surface: 'stone' })
   return (
-    <>
+    <group name="residential">
       <KitClock />
-      <Shell batch={r1} rect={{ ...R1.rect, x1: PUSHPA_DEVI.rect.x1 }} doors={R1_DOORS} />
-      <Shell batch={old} rect={OLD_HOSTEL.rect} doors={OLD_HOSTEL.doors} />
-      <Shell batch={fresh} rect={NEW_HOSTEL.rect} doors={NEW_HOSTEL.doors} />
-      <Shell batch={arena} rect={ARENA.rect} doors={ARENA.doors} />
+      <Later><Shell build={r1} rect={R1_BOX} doors={R1_DOORS} /></Later>
+      <Later><Shell build={old} rect={OLD_HOSTEL.rect} doors={OLD_HOSTEL.doors} /></Later>
+      <Later><Shell build={fresh} rect={NEW_HOSTEL.rect} doors={NEW_HOSTEL.doors} /></Later>
+      <Later><Shell build={arena} rect={ARENA.rect} doors={ARENA.doors} /></Later>
       {CHAIRS.map((c, i) => <Seat key={i} id={`chai-seat-${i}`} chair={c} />)}
-      <Signs />
-    </>
+      <Later><Signs /></Later>
+    </group>
   )
 }

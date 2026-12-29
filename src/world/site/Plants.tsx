@@ -34,7 +34,7 @@ function bake(list: readonly [PropKind, PropItem][], origin: readonly [number, n
     if (j) j.push({ src, item, kind })
     else jobs.set(src.key, [{ src, item, kind }])
   }
-  const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), c = new THREE.Color()
+  const c = new THREE.Color()
   return [...jobs].map(([key, parts]) => {
     // Trees first, so the shadow pass can stop where the shrubs begin.
     parts.sort((a, b) => Number(LOW.has(a.kind)) - Number(LOW.has(b.kind)))
@@ -48,22 +48,25 @@ function bake(list: readonly [PropKind, PropItem][], origin: readonly [number, n
     let at = 0, ai = 0
     for (const { src: { g, tint }, item, kind } of parts) {
       const P = g.getAttribute('position'), N = g.getAttribute('normal'), U = g.getAttribute('uv'), C = g.getAttribute('color'), I = g.index!, s = item.s ?? 1
-      q.setFromAxisAngle(up, item.r ?? 0)
       c.set(tint ? (item.color ?? propDef(kind).color ?? '#ffffff') : '#ffffff')
+      // Plain arrays and a turn about the upright axis: this runs for every leaf on campus.
+      const p = P.array, n = N.array, u = U.array, w = C?.array, cos = Math.cos(item.r ?? 0), sin = Math.sin(item.r ?? 0), ox = item.p[0] - origin[0], oz = item.p[2] - origin[1]
       for (let i = 0; i < P.count; i++) {
-        const k = at + i
-        v.fromBufferAttribute(P, i).multiplyScalar(s).applyQuaternion(q)
-        pos[k * 3] = v.x + item.p[0] - origin[0]
-        pos[k * 3 + 1] = v.y + item.p[1]
-        pos[k * 3 + 2] = v.z + item.p[2] - origin[1]
-        v.fromBufferAttribute(N, i).applyQuaternion(q).toArray(nor, k * 3)
-        uv[k * 2] = U.getX(i)
-        uv[k * 2 + 1] = U.getY(i)
-        col[k * 3] = c.r * (C ? C.getX(i) : 1)
-        col[k * 3 + 1] = c.g * (C ? C.getY(i) : 1)
-        col[k * 3 + 2] = c.b * (C ? C.getZ(i) : 1)
+        const k = (at + i) * 3, j = i * 3, x = p[j] * s, z = p[j + 2] * s, nx = n[j], nz = n[j + 2]
+        pos[k] = x * cos + z * sin + ox
+        pos[k + 1] = p[j + 1] * s + item.p[1]
+        pos[k + 2] = z * cos - x * sin + oz
+        nor[k] = nx * cos + nz * sin
+        nor[k + 1] = n[j + 1]
+        nor[k + 2] = nz * cos - nx * sin
+        uv[(at + i) * 2] = u[i * 2]
+        uv[(at + i) * 2 + 1] = u[i * 2 + 1]
+        col[k] = c.r * (w ? w[j] : 1)
+        col[k + 1] = c.g * (w ? w[j + 1] : 1)
+        col[k + 2] = c.b * (w ? w[j + 2] : 1)
       }
-      for (let i = 0; i < I.count; i++) idx[ai + i] = I.getX(i) + at
+      const from = I.array
+      for (let i = 0; i < I.count; i++) idx[ai + i] = from[i] + at
       at += P.count
       ai += I.count
     }

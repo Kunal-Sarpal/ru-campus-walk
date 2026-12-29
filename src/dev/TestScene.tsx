@@ -1,3 +1,4 @@
+import { Later } from '../world/Later'
 import Gallery from '../kit/Gallery'
 import type { P3 } from '../types'
 import ObstacleCourse from './ObstacleCourse'
@@ -12,7 +13,7 @@ export const resume = false
 export default function TestScene() {
   return (
     <>
-      <Gallery />
+      <Later><Gallery /></Later>
       <ObstacleCourse />
       <DevProbe />
     </>

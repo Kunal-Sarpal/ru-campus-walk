@@ -1,11 +1,13 @@
 import { Canvas, useThree } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, type ReactNode } from 'react'
 import { Environment, PostEffects, QUALITY } from '../env'
 import { Player, TouchControls } from '../player'
 import type { Group } from 'three'
+import { useLoading } from '../state/loading'
 import { useGame } from '../state/store'
 import type { P3 } from '../types'
+import { Curtain } from './Curtain'
 import { RoomLight } from './RoomLight'
 import { Sync } from './Sync'
 
@@ -36,15 +38,14 @@ function WatchContext({ onLost }: { onLost: () => void }) {
 const nothing = () => {}
 
 /**
- * Canvas, sky, physics, player and touch controls around any world. Suspends while the physics engine loads,
- * so put it inside a <Suspense>. Lazy content inside `children` needs a <Suspense> of its own, or the whole
- * view is hidden while it loads.
+ * Canvas, sky, physics, player and touch controls around any world. The overlay shows at once; the view follows when
+ * the physics engine is here and the world is built. Lazy content inside `children` needs a <Suspense> of its own.
  */
 export function Stage({ spawn, heading = 0, resume = true, children, overlay, onLost = nothing }: StageProps) {
   const { maxDpr } = QUALITY[useGame((s) => s.quality)]
-  const player = useRef<Group>(null)
+  const player = useRef<Group>(null), ready = useLoading((s) => s.ready)
   return (
-    <div className="stage">
+    <div className="stage" data-ready={ready || undefined}>
       <Canvas
         shadows="percentage"
         dpr={[1, maxDpr]}
@@ -56,11 +57,14 @@ export function Stage({ spawn, heading = 0, resume = true, children, overlay, on
         <WatchContext onLost={onLost} />
         <Environment />
         <Sync />
+        <Curtain />
+        <Suspense fallback={null}>
         <Physics>
           <group ref={player}><Player spawn={spawn} heading={heading} resume={resume} /></group>
           <RoomLight player={player} />
           {children}
         </Physics>
+        </Suspense>
         <PostEffects />
       </Canvas>
       <TouchControls />

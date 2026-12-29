@@ -538,3 +538,7 @@
   .ru-look svg { display: none; }
   .ru-controls div { grid-template-columns: 116px 1fr; }
 }
+
+/* ---------------------------------------------------------------- arriving before the campus is up */
+.ru-arriving { position: absolute; left: 50%; bottom: calc(var(--bottom) + 28px); transform: translateX(-50%); width: min(320px, calc(100vw - 24px)); padding: 12px 18px 14px; background: var(--stone); border-bottom: 4px solid var(--brick); box-shadow: var(--lift); }
+.ru-arriving .ru-meter i { transition: transform 0.25s ease-out; }

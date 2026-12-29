@@ -91,7 +91,8 @@ export default function App() {
   if (!loading) return <Unsupported />
   return (
     <Guard>
-      <Suspense fallback={<main className="notice" role="status"><p>Loading the campus…</p></main>}>
+      {/* Nothing here: the page itself shows the gate until something is in the root. See index.html. */}
+      <Suspense fallback={null}>
         <Game scene={loading} />
       </Suspense>
     </Guard>

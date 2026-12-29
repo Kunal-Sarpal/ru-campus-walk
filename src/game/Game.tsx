@@ -1,3 +1,4 @@
+import { Later } from '../world/Later'
 import { Cameras } from './scene/Cameras'
 import { Crowd } from './crowd/Crowd'
 import { Fest } from './scene/Fest'
@@ -12,10 +13,10 @@ export default function Game() {
     <>
       <Runtime />
       <Cameras />
-      <Crowd />
+      <Later><Crowd /></Later>
       <Fest />
-      <Finds />
-      <SetPieces />
+      <Later><Finds /></Later>
+      <Later><SetPieces /></Later>
       <Throws />
     </>
   )

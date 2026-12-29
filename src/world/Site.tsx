@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { BatchMesh, Flagpole, Props } from '../kit'
 import { Bicycle, sitAt, useInteractable } from '../player'
+import { Later } from './Later'
 import { buildSite } from './site/build'
 import { COURT_Y, FLAG_COURT } from './site/data'
 import { Fountain } from './site/Fountain'
@@ -47,25 +48,34 @@ function Near({ x, z, within, children }: { x: number; z: number; within: number
  * The campus grounds: everything outdoors that is not one of the main buildings, and the country around it.
  * World coordinates throughout; the ground is y = 0, the paved court between the academic blocks 0.14 m higher.
  */
-export default function Site() {
+function Grounds() {
   const { campus, beyond, nets } = useMemo(buildSite, [])
+  return (
+    <>
+      <Later><BatchMesh batch={campus} /></Later>
+      <Later><BatchMesh batch={beyond} castShadow={false} /></Later>
+      <Later><NetMesh nets={nets} /></Later>
+    </>
+  )
+}
+export default function Site() {
   const items = useMemo(() => ({ plants: plants(), far: farTrees(), lamps: lamps(), cars: cars() }), [])
   return (
     <group name="site">
-      <Ground />
-      <Horizon />
-      <BatchMesh batch={campus} />
-      <BatchMesh batch={beyond} castShadow={false} />
-      <NetMesh nets={nets} />
-      <Signs />
-      <Near x={37.8} z={150.3} within={170}><Fountain /></Near>
-      <Plants items={items.plants} />
-      <Plants items={items.far} cell={[700, 900]} shadows={false} collide={false} distant />
-      <Props kind="lampPost" items={items.lamps} />
-      <Near x={71} z={227} within={210}><Props kind="car" items={items.cars} castShadow={false} /></Near>
-      <Flagpole position={[FLAG_COURT[0], COURT_Y, FLAG_COURT[1]]} height={20} />
-      {SEATS.map((s) => <SeatSpot key={s.id} seat={s} />)}
-      {BICYCLES.map((b) => <Bicycle key={b.id} id={`site:${b.id}`} position={b.p} heading={b.heading} color={b.color} />)}
+      <Later><Ground /></Later>
+      <Later><Grounds /></Later>
+      <Later><Horizon /></Later>
+      <Later><Signs /></Later>
+      <Later><Near x={37.8} z={150.3} within={170}><Fountain /></Near></Later>
+      <Later><Plants items={items.plants} /></Later>
+      <Later><Plants items={items.far} cell={[700, 900]} shadows={false} collide={false} distant /></Later>
+      <Later>
+        <Props kind="lampPost" items={items.lamps} />
+        <Near x={71} z={227} within={210}><Props kind="car" items={items.cars} castShadow={false} /></Near>
+        <Flagpole position={[FLAG_COURT[0], COURT_Y, FLAG_COURT[1]]} height={20} />
+        {SEATS.map((s) => <SeatSpot key={s.id} seat={s} />)}
+        {BICYCLES.map((b) => <Bicycle key={b.id} id={`site:${b.id}`} position={b.p} heading={b.heading} color={b.color} />)}
+      </Later>
     </group>
   )
 }

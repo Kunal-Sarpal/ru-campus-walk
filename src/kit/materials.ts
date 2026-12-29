@@ -6,7 +6,8 @@
  * Batch writes such UVs for you. If you make a mesh by hand, use `metricBox()` or write metric UVs.
  */
 import * as THREE from 'three'
-import * as T from './textures'
+import { forgetSurfaces, surface } from './surfaces'
+import { DRAW, type SurfaceName } from './textures'
 
 /** Uniforms shared by every kit material. Prefer the setters below to writing these directly. */
 export const kitUniforms = {
@@ -344,14 +345,6 @@ interface Spec {
   make: () => THREE.Material
 }
 
-const lazy = <V>(f: () => V) => {
-  let v: V | undefined
-  return () => (v ??= f())
-}
-const tex = (f: () => THREE.Texture | T.Surface) => lazy<T.Surface>(() => {
-  const t = f()
-  return t instanceof THREE.Texture ? { map: t } : t
-})
 const std = (o: () => StdOpts, p?: Patch, flags: Partial<Spec> = {}): Spec => ({
   uv: 'metric', cast: true, receive: true, ...flags,
   make: () => {
@@ -360,13 +353,8 @@ const std = (o: () => StdOpts, p?: Patch, flags: Partial<Spec> = {}): Spec => ({
   },
 })
 
-const tx = {
-  brick: tex(T.brick), jali: tex(T.jali), stone: tex(T.stone), concrete: tex(T.concrete), plaster: tex(T.plaster),
-  road: tex(T.road), approach: tex(T.approach), court: tex(T.court), grass: tex(T.grass), earth: tex(T.earth), asphalt: tex(T.asphalt),
-  granite: tex(T.granite), marble: tex(T.marble), floorTile: tex(T.floorTile), messFloor: tex(T.messFloor), timber: tex(T.timber),
-  carpet: tex(T.carpet), weave: tex(T.grit(0.5, 0.5)), acrylic: tex(T.grit(0.9, 0.32)), hedge: tex(T.hedge), foliage: tex(T.foliage),
-  books: tex(T.books), solar: tex(T.solar), flag: tex(T.flag),
-}
+/** Textures by name; each is asked for when its material is first made. */
+const tx = Object.fromEntries((Object.keys(DRAW) as SurfaceName[]).map((n) => [n, () => surface(n)])) as Record<SurfaceName, () => ReturnType<typeof surface>>
 
 const ground: Partial<Spec> = { cast: false }
 /** Untextured: no metre UVs needed. */
@@ -486,4 +474,5 @@ export function disposeKitMaterials(): void {
     m.dispose()
   }
   cache.clear()
+  forgetSurfaces()
 }

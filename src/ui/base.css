@@ -25,7 +25,10 @@ button, input, select, textarea { font: inherit; }
 
 :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 
-.stage { position: fixed; inset: 0; background: #b9c4c6; }
+.stage { position: fixed; inset: 0; background: #b9c4c6 url('./gate.webp') center / cover; }
+/* The picture of the gate stays until the campus itself can be drawn. */
+.stage canvas { opacity: 0; transition: opacity 0.35s ease-out; }
+.stage[data-ready] canvas { opacity: 1; }
 .stage canvas { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
 .notice {

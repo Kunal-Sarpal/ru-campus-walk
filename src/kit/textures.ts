@@ -1,8 +1,7 @@
 /**
- * Procedural textures, drawn once on a 2D canvas when a material is first used.
- * Nothing here runs at import time, so geometry code stays usable without a DOM.
+ * Procedural textures as plain pixels. They are drawn off the main thread (see surfaces.ts), so nothing here may touch
+ * the page or three. Nothing runs at import time either.
  */
-import * as THREE from 'three'
 
 export type Ctx = CanvasRenderingContext2D
 
@@ -17,23 +16,27 @@ export function rng(seed: number): () => number {
   }
 }
 
+/** In a worker there is no document, and the canvas is an OffscreenCanvas with the same drawing calls. */
 function canvas(w: number, h: number): [HTMLCanvasElement, Ctx] {
-  const c = document.createElement('canvas')
+  const c = typeof document === 'undefined' ? (new OffscreenCanvas(w, h) as unknown as HTMLCanvasElement) : document.createElement('canvas')
   c.width = w
   c.height = h
-  return [c, c.getContext('2d', { willReadFrequently: true })!]
+  return [c, c.getContext('2d', { willReadFrequently: true }) as Ctx]
 }
 
-function setup(t: THREE.Texture, tileW: number, tileH: number, srgb: boolean) {
-  t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.repeat.set(1 / tileW, 1 / tileH)
-  t.anisotropy = 8
-  t.generateMipmaps = true
-  t.minFilter = THREE.LinearMipmapLinearFilter
-  t.magFilter = THREE.LinearFilter
-  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
-  t.needsUpdate = true
-  return t
+/** Finished pixels and how to lay them on a surface. */
+export interface Raster {
+  data: Uint8Array | Uint8ClampedArray
+  w: number
+  h: number
+  /** Rows run from the top, as a canvas gives them. */
+  flipY: boolean
+  /** Metres one tile covers. */
+  tile: [number, number]
+  srgb: boolean
+  clamp?: boolean
+  /** Every level from full size down, when plain averaging will not do. */
+  mips?: Uint8Array[]
 }
 
 /** hex colour with its brightness multiplied by k. */
@@ -95,7 +98,7 @@ function wrapRect(g: Ctx, W: number, H: number, x: number, y: number, w: number,
 }
 
 /** Turns a grey height canvas into a tangent-space normal map. */
-function normalFrom(c: HTMLCanvasElement, g: Ctx, strength: number, tileW: number, tileH: number) {
+function normalFrom(c: HTMLCanvasElement, g: Ctx, strength: number, tileW: number, tileH: number): Raster {
   const { width: w, height: h } = c
   const s = g.getImageData(0, 0, w, h).data
   const out = new Uint8Array(w * h * 4)
@@ -112,11 +115,11 @@ function normalFrom(c: HTMLCanvasElement, g: Ctx, strength: number, tileW: numbe
       out[o + 3] = 255
     }
   }
-  return setup(new THREE.DataTexture(out, w, h), tileW, tileH, false)
+  return { data: out, w, h, flipY: false, tile: [tileW, tileH], srgb: false }
 }
 
 /** Canvas with alpha, uploaded with colour bled into clear texels so mipmaps do not fringe dark. */
-function cutout(c: HTMLCanvasElement, g: Ctx, tileW: number, tileH: number, fill: [number, number, number]) {
+function cutout(c: HTMLCanvasElement, g: Ctx, tileW: number, tileH: number, fill: [number, number, number]): Raster {
   const { width: w, height: h } = c
   const s = g.getImageData(0, 0, w, h).data
   const out = new Uint8Array(w * h * 4)
@@ -128,13 +131,13 @@ function cutout(c: HTMLCanvasElement, g: Ctx, tileW: number, tileH: number, fill
     for (let j = 0; j < 3; j++) out[o + j] = s[i + j] * k + fill[j] * (1 - k)
     out[o + 3] = a
   }
-  return setup(new THREE.DataTexture(out, w, h), tileW, tileH, true)
+  return { data: out, w, h, flipY: false, tile: [tileW, tileH], srgb: true }
 }
 
-function tile(w: number, h: number, tileW: number, tileH: number, draw: (g: Ctx, w: number, h: number) => void) {
-  const [c, g] = canvas(w, h)
+function tile(w: number, h: number, tileW: number, tileH: number, draw: (g: Ctx, w: number, h: number) => void): Raster {
+  const [, g] = canvas(w, h)
   draw(g, w, h)
-  return setup(new THREE.CanvasTexture(c), tileW, tileH, true)
+  return { data: g.getImageData(0, 0, w, h).data, w, h, flipY: true, tile: [tileW, tileH], srgb: true }
 }
 
 /**
@@ -247,7 +250,7 @@ export function leafMips(base: Uint8Array, size: number, fill: readonly [number,
   return levels
 }
 
-export interface Surface { map: THREE.Texture; normalMap?: THREE.Texture }
+export interface Surface { map: Raster; normalMap?: Raster }
 
 export function brick(): Surface {
   // 230 x 75 mm bricks with their joints: 12 by 36 to a tile of 2.88 x 3.06 m.
@@ -297,7 +300,7 @@ export function brick(): Surface {
 export const JALI_TILE = 0.9
 
 /** Interlocking circles and eight-petal rosettes. Alpha is the screen, clear is the hole. */
-export function jali(): THREE.Texture {
+export function jali(): Raster {
   const S = 512
   const [c, g] = canvas(S, S)
   const rings: [x: number, y: number, r: number][] = []
@@ -643,7 +646,7 @@ export const FOLIAGE = {
   bark: [0.77, 0.02, 0.98, 0.48],
 } as const
 
-export function foliage(): THREE.Texture {
+export function foliage(): Raster {
   const S = 1024
   const [c, g] = canvas(S, S)
   const r = rng(141)
@@ -776,12 +779,7 @@ export function foliage(): THREE.Texture {
     leaf(768 + r() * 256, 512 + r() * 512, Math.PI / 2 + (r() - 0.5) * 0.25, 8 + r() * 26, 0.8 + r() * 1.8, g.fillStyle)
   }
   const fill = [88, 112, 50] as const, t = cutout(c, g, 1, 1, [...fill])
-  t.mipmaps = leafMips((t.image as { data: Uint8Array }).data, S, fill).map((data, i) => ({ data, width: S >> i, height: S >> i }))
-  t.generateMipmaps = false
-  // The material picks its cut from the longer side of a pixel's footprint, so sample there too: twigs seen edge-on stay ragged.
-  t.anisotropy = 1
-  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
-  return t
+  return { ...t, clamp: true, mips: leafMips(t.data as Uint8Array, S, fill) }
 }
 
 /** Five shelf rows of book spines, 1.8 m by 5 x 0.3 m. Map with bookRow(). */
@@ -827,7 +825,7 @@ export const solar = () => tile(256, 512, 1, 1, (g, w, h) => {
 })
 
 /** National flag, 3:2, with the 24-spoke navy chakra. */
-export function flag(): THREE.Texture {
+export function flag(): Raster {
   const t = tile(768, 512, 1, 1, (g, w, h) => {
     g.fillStyle = '#ff9933'
     g.fillRect(0, 0, w, h / 3)
@@ -859,8 +857,18 @@ export function flag(): THREE.Texture {
       g.fill()
     }
   })
-  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
-  return t
+  return { ...t, clamp: true }
+}
+
+/** Everything a kit material can wear, by name. */
+export const DRAW = {
+  brick, jali, stone, concrete, plaster, road, approach, court, grass, earth, asphalt, granite, marble, floorTile, messFloor, timber, carpet,
+  weave: grit(0.5, 0.5), acrylic: grit(0.9, 0.32), hedge, foliage, books, solar, flag,
+} satisfies Record<string, () => Raster | Surface>
+export type SurfaceName = keyof typeof DRAW
+export function drawSurface(name: SurfaceName): Surface {
+  const s = DRAW[name]()
+  return 'map' in s ? s : { map: s }
 }
 
 export { canvas as makeCanvas }

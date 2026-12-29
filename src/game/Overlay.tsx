@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useBlockInput, usePlayerState } from '../player'
+import { useLoading } from '../state/loading'
 import { useLift } from '../world/lift'
 import { show, useSession } from './session'
 import { Explore } from './ui/Explore'
@@ -34,17 +35,25 @@ function usePanelKeys() {
   }, [])
 }
 
+/** For someone quicker than their phone: the way in is chosen, the campus is still going up. */
+function Arriving() {
+  const part = useLoading((s) => (s.total ? s.done / s.total : 0))
+  return <div className="ru-arriving" role="status"><strong>Opening the campus</strong><div className="ru-meter"><i style={{ transform: `scaleX(${Math.max(0.04, part)})` }} /></div></div>
+}
+
 /** Everything the game draws over the view. Pair it with the default export of './Game'. */
 export function Overlay() {
   const panel = useSession((s) => s.panel), talk = useSession((s) => s.talk), mini = useSession((s) => s.mini), tour = useSession((s) => s.tour), card = useSession((s) => s.card), spoken = useSession((s) => s.spoken), opening = useSession((s) => s.opening)
   const lift = useLift((s) => s.open), busy = panel !== null || talk !== null || mini !== null || tour !== null || card !== null || lift !== null
-  useBlockInput(busy)
+  const ready = useLoading((s) => s.ready)
+  useBlockInput(busy || !ready)
   usePanelKeys()
   // Time cards come first; anything they interrupted waits underneath.
   const Open = panel && !card ? PANELS[panel] : null
   return (
     <div className="ru-ui">
-      {!busy && <Hud />}
+      {!busy && ready && <Hud />}
+      {!ready && panel !== 'start' && <Arriving />}
       {tour !== null && <TourBar key="tour" stop={tour} />}
       {Open && <Open />}
       {talk && !card && <TalkBox key={talk.lines[0]} talk={talk} />}

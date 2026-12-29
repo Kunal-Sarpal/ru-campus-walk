@@ -70,10 +70,20 @@ export function restore(raw: unknown): Saved {
 export const moved = (raw: unknown) => (isRecord(raw) ? { ...raw, lastPosition: null, lastHeading: null, lastBicycle: null } : raw)
 const once = (list: string[], id: string) => (list.includes(id) ? list : [...list, id])
 
+/** True on low-RAM phones/laptops where starting on `low` quality avoids OOM crashes and heavy GC pauses. */
+export function isConstrainedDevice(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const mem = (navigator as { deviceMemory?: number }).deviceMemory
+  if (typeof mem === 'number' && mem <= 4) return true
+  const coarse = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+  return coarse && (navigator.hardwareConcurrency ?? 8) <= 4
+}
+
 export const useGame = create<State>()(
   persist(
     (set, get) => ({
       ...saved,
+      quality: isConstrainedDevice() ? 'low' : saved.quality,
       timeSpeed: 1,
       tick: (s) => set((g) => ({ hour: wrap(g.hour + (s / 60) * g.timeSpeed) })),
       setHour: (hour) => set({ hour: wrap(hour) }),

@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { makeCanvasTexture } from '../../../kit'
 import type { P3 } from '../../../types'
 
 /** One-piece plastic chair with a pierced back and seat, 0.46 m wide. Front faces -z, like the kit's seats. */
@@ -73,21 +74,16 @@ const far = () => join([sheet(back, 4, 1, false), sheet(seat, 1, 1, false), ...l
 
 /** White, tinted per chair: left half solid, right half a grid of small holes. */
 function skin(): THREE.Material {
-  const c = document.createElement('canvas')
-  c.width = 256
-  c.height = 128
-  const g = c.getContext('2d')!
-  g.fillStyle = '#fff'
-  g.fillRect(0, 0, 256, 128)
-  g.globalCompositeOperation = 'destination-out'
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 12; x++) {
-    g.beginPath()
-    g.roundRect(131 + x * 10.5, 4 + y * 15.6, 5.4, 7.6, 2)
-    g.fill()
-  }
-  const map = new THREE.CanvasTexture(c)
-  map.colorSpace = THREE.SRGBColorSpace
-  map.anisotropy = 4
+  const map = makeCanvasTexture(256, 128, (g) => {
+    g.fillStyle = '#fff'
+    g.fillRect(0, 0, 256, 128)
+    g.globalCompositeOperation = 'destination-out'
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 12; x++) {
+      g.beginPath()
+      g.roundRect(131 + x * 10.5, 4 + y * 15.6, 5.4, 7.6, 2)
+      g.fill()
+    }
+  }, { anisotropy: 4 })
   return new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.42, side: THREE.DoubleSide })
 }
 let made: { near: THREE.BufferGeometry; far: THREE.BufferGeometry; skin: THREE.Material } | undefined

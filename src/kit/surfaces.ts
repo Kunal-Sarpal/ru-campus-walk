@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { useGame } from '../state/store'
 import { drawSurface, type Raster, type Surface, type SurfaceName } from './textures'
 
 /**
@@ -18,6 +19,7 @@ interface Live { map: THREE.DataTexture; normalMap?: THREE.DataTexture }
 const made = new Map<SurfaceName, Live>()
 const waiting = new Set<SurfaceName>()
 let settled: (() => void)[] = []
+let idleTimer: ReturnType<typeof setTimeout> | null = null
 
 const dot = (c: readonly number[], srgb: boolean) => {
   const t = new THREE.DataTexture(new Uint8Array(c), 1, 1)
@@ -29,6 +31,7 @@ function fill(t: THREE.DataTexture, r: Raster) {
   // Its size changes, so what the graphics card holds has to go first.
   t.dispose()
   t.image = { data: r.data as unknown as Uint8Array<ArrayBuffer>, width: r.w, height: r.h }
+  t.userData.gpuSize = [r.w, r.h]
   t.flipY = r.flipY
   t.wrapS = t.wrapT = r.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping
   t.repeat.set(1 / r.tile[0], 1 / r.tile[1])
@@ -36,9 +39,21 @@ function fill(t: THREE.DataTexture, r: Raster) {
   t.magFilter = THREE.LinearFilter
   t.generateMipmaps = !r.mips
   // A material that picks its cut by size samples by the longer side of a pixel too: twigs seen edge-on stay ragged.
-  t.anisotropy = r.mips ? 1 : 8
+  const q = useGame.getState().quality
+  t.anisotropy = r.mips ? 1 : q === 'low' ? 1 : q === 'medium' ? 4 : 8
   if (r.mips) t.mipmaps = r.mips.map((data, i) => ({ data: data as Uint8Array<ArrayBuffer>, width: r.w >> i, height: r.h >> i })) as unknown as typeof t.mipmaps
+  // Release CPU-side pixel buffers right after WebGL uploads them to GPU memory.
+  t.onUpdate = () => {
+    t.onUpdate = null
+    ;(t.image as { data: unknown }).data = null
+    if (t.mipmaps.length) t.mipmaps = []
+  }
   t.needsUpdate = true
+}
+function dismissCrew() {
+  if (!crew) return
+  for (const w of crew) w.terminate()
+  crew = null
 }
 function arrive(name: SurfaceName, s: Surface) {
   const live = made.get(name)
@@ -50,6 +65,12 @@ function arrive(name: SurfaceName, s: Surface) {
   if (waiting.size) return
   settled.forEach((f) => f())
   settled = []
+  // Terminate idle worker threads once all requested textures have arrived, freeing ~10-20 MB of worker heaps.
+  if (idleTimer) clearTimeout(idleTimer)
+  idleTimer = setTimeout(() => {
+    idleTimer = null
+    if (!waiting.size) dismissCrew()
+  }, 2500)
 }
 
 let crew: Worker[] | null = null
@@ -66,7 +87,7 @@ function hire(): Worker[] {
     return Array.from({ length: (navigator.hardwareConcurrency ?? 2) >= 4 ? 2 : 1 }, () => {
       const w = new Worker(new URL('./textures.worker.ts', import.meta.url), { type: 'module' })
       w.onmessage = ({ data }: MessageEvent<{ name: SurfaceName; s: Surface }>) => arrive(data.name, data.s)
-      w.onerror = () => { crew = []; [...waiting].forEach(drawHere) }
+      w.onerror = () => { dismissCrew(); crew = []; [...waiting].forEach(drawHere) }
       return w
     })
   } catch { return [] }
@@ -79,12 +100,14 @@ export function surface(name: SurfaceName): Live {
   if (RELIEF.has(name)) s.normalMap = dot([128, 128, 255, 255], false)
   made.set(name, s)
   waiting.add(name)
+  if (idleTimer) { clearTimeout(idleTimer); idleTimer = null }
   crew ??= hire()
-  if (crew.length) crew[turn++ % crew.length].postMessage(name)
+  const half = useGame.getState().quality === 'low'
+  if (crew.length) crew[turn++ % crew.length].postMessage({ name, half })
   else drawHere(name)
   return s
 }
 /** Resolves once every texture asked for so far is drawn. */
 export const surfacesReady = () => (waiting.size ? new Promise<void>((done) => { settled.push(done) }) : Promise.resolve())
 /** Forgets a texture that was thrown away, so the next one to ask gets a new one. */
-export const forgetSurfaces = () => made.clear()
+export const forgetSurfaces = () => { dismissCrew(); made.clear() }

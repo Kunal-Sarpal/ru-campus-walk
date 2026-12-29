@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { nightFactor } from '../../env'
-import { Colliders, rng, type Batch, type MatKey } from '../../kit'
+import { Colliders, makeCanvasTexture, rng, type Batch, type MatKey } from '../../kit'
 import { SEAT_HEIGHT, playerPose, registerInteractable, sitAt, usePlayerState } from '../../player'
 import type { Interactable, P3 } from '../../types'
 import type { Atlas } from './atlas'
@@ -18,6 +18,9 @@ function useMesh(batch: Batch, key: MatKey, make: () => { material: THREE.Materi
     m.receiveShadow = receive
     return { m, dispose }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [batch])
+  useEffect(() => {
+    batch.release()
   }, [batch])
   useEffect(() => () => {
     mesh.m.geometry.dispose()
@@ -38,33 +41,27 @@ export function ArtMesh({ batch, atlas }: { batch: Batch; atlas: Atlas }) {
 
 /** Bright haze through a drawn blind: sky above, a soft line of trees below. */
 function blindTexture() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 512
-  const g = c.getContext('2d')!
-  const sky = g.createLinearGradient(0, 0, 0, 512)
-  for (const [at, col] of [[0, '#dfe9ee'], [0.45, '#f6f5ec'], [0.7, '#e3e4cf'], [0.86, '#a9b391'], [1, '#8f9a78']] as const) sky.addColorStop(at, col)
-  g.fillStyle = sky
-  g.fillRect(0, 0, 512, 512)
-  for (let i = -1; i < 9; i++) {
-    // Soft edges from a gradient: canvas blur does not work in Safari.
-    const tree = `rgba(${96 + ((i * 37) % 30)},${116 + ((i * 53) % 24)},82,`, soft = g.createRadialGradient(0, 0, 0, 0, 0, 1)
-    soft.addColorStop(0.5, `${tree}.5)`)
-    soft.addColorStop(0.75, `${tree}.26)`)
-    soft.addColorStop(1, `${tree}0)`)
-    g.save()
-    g.translate(((i * 131) % 512 + 512) % 512, 440)
-    g.scale(78, 62 + ((i * 29) % 40))
-    g.fillStyle = soft
-    g.fillRect(-1, -1, 2, 2)
-    g.restore()
-  }
-  g.fillStyle = 'rgba(120,120,100,.06)'
-  for (let y = 0; y < 512; y += 6) g.fillRect(0, y, 512, 2)
-  const t = new THREE.CanvasTexture(c)
-  t.wrapS = THREE.RepeatWrapping
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 4
-  return t
+  return makeCanvasTexture(512, 512, (g) => {
+    const sky = g.createLinearGradient(0, 0, 0, 512)
+    for (const [at, col] of [[0, '#dfe9ee'], [0.45, '#f6f5ec'], [0.7, '#e3e4cf'], [0.86, '#a9b391'], [1, '#8f9a78']] as const) sky.addColorStop(at, col)
+    g.fillStyle = sky
+    g.fillRect(0, 0, 512, 512)
+    for (let i = -1; i < 9; i++) {
+      // Soft edges from a gradient: canvas blur does not work in Safari.
+      const tree = `rgba(${96 + ((i * 37) % 30)},${116 + ((i * 53) % 24)},82,`, soft = g.createRadialGradient(0, 0, 0, 0, 0, 1)
+      soft.addColorStop(0.5, `${tree}.5)`)
+      soft.addColorStop(0.75, `${tree}.26)`)
+      soft.addColorStop(1, `${tree}0)`)
+      g.save()
+      g.translate(((i * 131) % 512 + 512) % 512, 440)
+      g.scale(78, 62 + ((i * 29) % 40))
+      g.fillStyle = soft
+      g.fillRect(-1, -1, 2, 2)
+      g.restore()
+    }
+    g.fillStyle = 'rgba(120,120,100,.06)'
+    for (let y = 0; y < 512; y += 6) g.fillRect(0, y, 512, 2)
+  }, { wrapS: THREE.RepeatWrapping, anisotropy: 4 })
 }
 
 /** Window panes that carry daylight in and go dark after sunset. */
@@ -83,31 +80,25 @@ export function DayMesh({ batch }: { batch: Batch }) {
 
 /** Brown hall carpet with loose gold loops, 1.6 m to the repeat. */
 function hallCarpet() {
-  const c = document.createElement('canvas'), S = 512, r = rng(77)
-  c.width = c.height = S
-  const g = c.getContext('2d')!
-  g.fillStyle = '#5a3126'
-  g.fillRect(0, 0, S, S)
-  for (let i = 0; i < 5200; i++) {
-    g.fillStyle = r() < 0.5 ? 'rgba(30,12,8,.16)' : 'rgba(190,120,80,.12)'
-    g.fillRect(r() * S, r() * S, 2, 2)
-  }
-  g.lineWidth = 3
-  for (let i = 0; i < 26; i++) {
-    const x = r() * S, y = r() * S, R = 26 + r() * 50, a = r() * 7, col = r() < 0.6 ? 'rgba(196,146,84,.55)' : 'rgba(150,62,44,.8)'
-    g.strokeStyle = col
-    for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) {
-      g.beginPath()
-      g.arc(x + dx, y + dy, R, a, a + 1.9)
-      g.stroke()
+  const S = 512, r = rng(77)
+  return makeCanvasTexture(S, S, (g) => {
+    g.fillStyle = '#5a3126'
+    g.fillRect(0, 0, S, S)
+    for (let i = 0; i < 5200; i++) {
+      g.fillStyle = r() < 0.5 ? 'rgba(30,12,8,.16)' : 'rgba(190,120,80,.12)'
+      g.fillRect(r() * S, r() * S, 2, 2)
     }
-  }
-  const t = new THREE.CanvasTexture(c)
-  t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.repeat.setScalar(1 / 1.6)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 8
-  return t
+    g.lineWidth = 3
+    for (let i = 0; i < 26; i++) {
+      const x = r() * S, y = r() * S, R = 26 + r() * 50, a = r() * 7, col = r() < 0.6 ? 'rgba(196,146,84,.55)' : 'rgba(150,62,44,.8)'
+      g.strokeStyle = col
+      for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) {
+        g.beginPath()
+        g.arc(x + dx, y + dy, R, a, a + 1.9)
+        g.stroke()
+      }
+    }
+  }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, repeat: 1 / 1.6 })
 }
 
 /** The auditorium's carpeted tiers: a batch that uses only 'fabric', with its colliders. */

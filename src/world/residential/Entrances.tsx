@@ -42,5 +42,5 @@ export function Entrance({ door }: { door: DoorSpec }) {
   })
   return near
     ? <Door p={p} ry={ry} width={door.width - 0.1} height={door.height - 0.05} color={metal ? IRON : '#30353a'} look={metal ? 'steel' : 'glass'} motion={metal ? 'swing' : 'slide'} />
-    : <group position={p} rotation={[0, ry!, 0]}><BatchMesh batch={far} collide={false} /></group>
+    : <group position={p} rotation={[0, ry!, 0]}><BatchMesh batch={far} collide={false} keep /></group>
 }

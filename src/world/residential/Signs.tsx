@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
+import { makeCanvasTexture } from '../../kit'
 import { BANNER, FLOOR_BOARD, MENU } from './chai'
 
 /** Three drawn panels on one texture and one draw call: the Chai Adda banner, its menu and the arena's floor board. */
@@ -116,23 +117,18 @@ function drawBoard(g: Ctx, w: number, h: number) {
 }
 
 function makeTexture() {
-  const c = document.createElement('canvas')
-  c.width = c.height = SIZE
-  const g = c.getContext('2d')!
-  for (const [key, draw] of [['banner', drawBanner], ['menu', drawMenu], ['board', drawBoard]] as const) {
-    const [x, y, w, h] = REGION[key]
-    g.save()
-    g.beginPath()
-    g.rect(x, y, w, h)
-    g.clip()
-    g.translate(x, y)
-    draw(g, w, h)
-    g.restore()
-  }
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 8
-  return t
+  return makeCanvasTexture(SIZE, SIZE, (g) => {
+    for (const [key, draw] of [['banner', drawBanner], ['menu', drawMenu], ['board', drawBoard]] as const) {
+      const [x, y, w, h] = REGION[key]
+      g.save()
+      g.beginPath()
+      g.rect(x, y, w, h)
+      g.clip()
+      g.translate(x, y)
+      draw(g, w, h)
+      g.restore()
+    }
+  })
 }
 
 /** One geometry for the three panels, in world metres. */

@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import { kitUniforms, type Batch } from '../../kit'
-import { makeCanvas } from '../../kit/textures'
+import { kitUniforms, makeCanvasTexture, type Batch } from '../../kit'
 import type { P3 } from '../../types'
 
 type Way = 'left' | 'right' | 'up'
@@ -59,8 +58,7 @@ function fit(g: CanvasRenderingContext2D, text: string, size: number, width: num
 }
 
 /** All printed faces on one sheet: eight totem faces, then the garden board. */
-function paintAtlas(): HTMLCanvasElement {
-  const [canvas, g] = makeCanvas(CELL * 4, CELL * 5)
+function paintAtlas(g: CanvasRenderingContext2D): void {
   g.textBaseline = 'middle'
   TOTEMS.flatMap((t) => [t.front, t.back]).forEach((lines, i) => {
     const x = (i % 4) * CELL, y = Math.floor(i / 4) * CELL * 2, H = CELL * 2
@@ -104,7 +102,6 @@ function paintAtlas(): HTMLCanvasElement {
   g.fillText('Planted by Rishihood Community', CELL, y + CELL * 0.6)
   fit(g, '2021', 54, 300, 500)
   g.fillText('2021', CELL, y + CELL * 0.76)
-  return canvas
 }
 
 function makeFaces(): THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> {
@@ -128,9 +125,7 @@ function makeFaces(): THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMateria
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
   g.setIndex(idx)
-  const map = new THREE.CanvasTexture(paintAtlas())
-  map.colorSpace = THREE.SRGBColorSpace
-  map.anisotropy = 8
+  const map = makeCanvasTexture(CELL * 4, CELL * 5, (g) => paintAtlas(g))
   const m = new THREE.MeshStandardMaterial({ map, roughness: 0.55 })
   // Reflective film: readable after dark without a lamp of its own.
   m.onBeforeCompile = (s) => {

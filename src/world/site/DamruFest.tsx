@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import { Batch, BatchMesh, beam, kitUniforms, useKitClock } from '../../kit'
-import { makeCanvas } from '../../kit/textures'
+import { Batch, BatchMesh, beam, kitUniforms, makeCanvasTexture, useKitClock } from '../../kit'
 import type { P2, P3 } from '../../types'
 import { COURT_Y, FLAG_COURT } from './data'
 import { word } from './letters'
@@ -95,51 +94,49 @@ function stall(b: Batch, [x, z]: P2, ry: number, i: number): void {
 
 /** The fest's picture: gold sun, a damru (the two-headed hand drum it is named after) and stripes of cloth. */
 function paintBanner(): THREE.CanvasTexture {
-  const W = 1536, H = 768, [canvas, g] = makeCanvas(W, H)
-  g.fillStyle = '#7a1730'
-  g.fillRect(0, 0, W, H)
-  UMBRELLAS.forEach((c, i) => {
-    g.fillStyle = c
-    g.fillRect((i * W) / 8, 0, W / 8, 62)
-    g.fillRect(((7 - i) * W) / 8, H - 62, W / 8, 62)
-  })
-  g.translate(W * 0.27, H / 2)
-  g.fillStyle = g.strokeStyle = '#f0b429'
-  g.beginPath()
-  g.arc(0, 0, 190, 0, 7)
-  g.fill()
-  g.lineWidth = 14
-  for (let i = 0; i < 20; i++) {
-    const a = (i * Math.PI) / 10
+  const W = 1536, H = 768
+  return makeCanvasTexture(W, H, (g) => {
+    g.fillStyle = '#7a1730'
+    g.fillRect(0, 0, W, H)
+    UMBRELLAS.forEach((c, i) => {
+      g.fillStyle = c
+      g.fillRect((i * W) / 8, 0, W / 8, 62)
+      g.fillRect(((7 - i) * W) / 8, H - 62, W / 8, 62)
+    })
+    g.translate(W * 0.27, H / 2)
+    g.fillStyle = g.strokeStyle = '#f0b429'
     g.beginPath()
-    g.moveTo(Math.cos(a) * 214, Math.sin(a) * 214)
-    g.lineTo(Math.cos(a) * 258, Math.sin(a) * 258)
-    g.stroke()
-  }
-  g.rotate(0.5)
-  g.fillStyle = '#7a1730'
-  for (const s of [-1, 1]) {
-    g.beginPath()
-    g.moveTo(-26, 0)
-    g.lineTo(-92, s * 116)
-    g.lineTo(92, s * 116)
-    g.lineTo(26, 0)
+    g.arc(0, 0, 190, 0, 7)
     g.fill()
-  }
-  g.fillStyle = '#f6ead0'
-  for (const s of [-1, 1]) g.fillRect(-100, s * 116 - 9, 200, 18)
-  g.fillRect(-34, -10, 68, 20)
-  g.rotate(-0.5)
-  g.fillStyle = '#ffe9a8'
-  g.textBaseline = 'middle'
-  g.font = '800 190px "Helvetica Neue", Arial, sans-serif'
-  g.fillText('DAMRU', 300, -90, 740)
-  g.font = '300 190px "Helvetica Neue", Arial, sans-serif'
-  g.fillText('FEST', 300, 100, 740)
-  const t = new THREE.CanvasTexture(canvas)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 8
-  return t
+    g.lineWidth = 14
+    for (let i = 0; i < 20; i++) {
+      const a = (i * Math.PI) / 10
+      g.beginPath()
+      g.moveTo(Math.cos(a) * 214, Math.sin(a) * 214)
+      g.lineTo(Math.cos(a) * 258, Math.sin(a) * 258)
+      g.stroke()
+    }
+    g.rotate(0.5)
+    g.fillStyle = '#7a1730'
+    for (const s of [-1, 1]) {
+      g.beginPath()
+      g.moveTo(-26, 0)
+      g.lineTo(-92, s * 116)
+      g.lineTo(92, s * 116)
+      g.lineTo(26, 0)
+      g.fill()
+    }
+    g.fillStyle = '#f6ead0'
+    for (const s of [-1, 1]) g.fillRect(-100, s * 116 - 9, 200, 18)
+    g.fillRect(-34, -10, 68, 20)
+    g.rotate(-0.5)
+    g.fillStyle = '#ffe9a8'
+    g.textBaseline = 'middle'
+    g.font = '800 190px "Helvetica Neue", Arial, sans-serif'
+    g.fillText('DAMRU', 300, -90, 740)
+    g.font = '300 190px "Helvetica Neue", Arial, sans-serif'
+    g.fillText('FEST', 300, 100, 740)
+  })
 }
 /** Backdrop and both side screens: one picture, one draw call, glowing after dark. */
 function makeBanner(): THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> {

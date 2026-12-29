@@ -2,7 +2,7 @@
 
 export type Action =
   | 'forward' | 'back' | 'left' | 'right' | 'run' | 'turnLeft' | 'turnRight'
-  | 'jump' | 'interact' | 'view' | 'sit' | 'bike'
+  | 'jump' | 'interact' | 'view' | 'sit' | 'bike' | 'horn'
 
 /** Physical key codes, so the layout stays WASD-shaped on non-QWERTY keyboards. */
 const KEYS: Record<string, Action> = {
@@ -12,7 +12,7 @@ const KEYS: Record<string, Action> = {
   KeyD: 'right', ArrowRight: 'right',
   ShiftLeft: 'run', ShiftRight: 'run',
   KeyQ: 'turnLeft', KeyR: 'turnRight',
-  Space: 'jump', KeyE: 'interact', KeyV: 'view', KeyC: 'sit', KeyB: 'bike',
+  Space: 'jump', KeyE: 'interact', KeyV: 'view', KeyC: 'sit', KeyB: 'bike', KeyH: 'horn',
 }
 
 export const actionForKey = (code: string): Action | null => KEYS[code] ?? null

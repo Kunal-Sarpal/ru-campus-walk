@@ -1,5 +1,6 @@
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { useGame } from '../state/store'
+import { kindOf } from './drive'
 import { input, onInputCleared, press } from './input'
 import { clamp, joystickVector } from './logic'
 import { dismountBicycle, standUp, usePlayerState } from './state'
@@ -93,6 +94,26 @@ function Pad({ name, className, onPress, pressed, disabled, children }: PadProps
   )
 }
 
+/** Works for as long as the finger stays down. */
+function Hold({ name, className, action }: { name: string; className: string; action: 'jump' | 'run' }) {
+  const finger = useRef<number | null>(null)
+  const letGo = () => {
+    if (finger.current !== null) input.held[action] = Math.max(0, input.held[action] - 1)
+    finger.current = null
+  }
+  // Clearing the input has already dropped it; taking one away again would eat someone else's.
+  useEffect(() => { const stop = onInputCleared(() => { finger.current = null }); return () => { stop(); letGo() } }, [])
+  return (
+    <button
+      type="button" className={`pl-pad ${className}`} aria-label={name}
+      onPointerDown={(e) => { e.preventDefault(); if (finger.current !== null) return; finger.current = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); input.held[action]++ }}
+      onPointerUp={letGo} onPointerCancel={letGo} onLostPointerCapture={letGo}
+    >
+      <span>{name}</span>
+    </button>
+  )
+}
+
 /** On-screen joystick and buttons. Render once, outside the canvas. Shows only for touch input. */
 export function TouchControls() {
   const touch = usePlayerState((s) => s.touch)
@@ -100,10 +121,10 @@ export function TouchControls() {
   const prompt = usePlayerState((s) => s.prompt)
   const running = usePlayerState((s) => s.runLocked)
   const sitting = usePlayerState((s) => s.sitting)
-  const riding = usePlayerState((s) => s.riding !== null)
+  const riding = usePlayerState((s) => s.riding !== null), scooter = usePlayerState((s) => s.riding !== null && kindOf(s.riding) === 'scooter')
   const view = useGame((s) => s.view)
   if (!touch || blocked) return null
-  const leave = sitting ? 'Stand up' : riding ? 'Get off bicycle' : null
+  const leave = sitting ? 'Stand up' : riding ? scooter ? 'Get off scooter' : 'Get off bicycle' : null
   return (
     <div className="pl-controls" onContextMenu={(e) => e.preventDefault()}>
       <Joystick />
@@ -119,15 +140,16 @@ export function TouchControls() {
             <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />
           </Pad>
         )}
-        <Pad name="Run" className="pl-run" pressed={running} onPress={() => usePlayerState.setState((s) => ({ runLocked: !s.runLocked }))}>
+        {scooter && <Pad name="Horn" className="pl-horn" onPress={() => press('horn')}><path d="M4 10v4h3l8 4V6L7 10ZM18 9.5a4 4 0 0 1 0 5" /></Pad>}
+        {scooter ? <Hold name="Boost" className="pl-run pl-word" action="run" /> : <Pad name="Run" className="pl-run" pressed={running} onPress={() => usePlayerState.setState((s) => ({ runLocked: !s.runLocked }))}>
           <path d="M5 6l6 6-6 6M12.5 6l6 6-6 6" />
-        </Pad>
+        </Pad>}
         <Pad name={prompt ? prompt.label : 'Nothing to use here'} className="pl-use" disabled={!prompt} onPress={() => press('interact')}>
           <path d="M9 11.5V5a1.6 1.6 0 0 1 3.2 0v5.2l5 1c1.3.3 2 1.3 1.8 2.6l-.7 4.1A3.6 3.6 0 0 1 14.7 21h-2.5a4 4 0 0 1-3.2-1.6L5.3 14.4c-.8-1.3.8-2.7 2-1.7L9 14" />
         </Pad>
-        <Pad name="Jump" className="pl-jump" disabled={sitting || riding} onPress={() => press('jump')}>
+        {scooter ? <Hold name="Drift" className="pl-jump pl-word" action="jump" /> : <Pad name="Jump" className="pl-jump" disabled={sitting || riding} onPress={() => press('jump')}>
           <path d="M12 15.5V4M6.5 9.5L12 4l5.5 5.5M5 20h14" />
-        </Pad>
+        </Pad>}
       </div>
     </div>
   )

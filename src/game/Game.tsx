@@ -3,6 +3,7 @@ import { Cameras } from './scene/Cameras'
 import { Crowd } from './crowd/Crowd'
 import { Fest } from './scene/Fest'
 import { Finds } from './scene/Finds'
+import { Gigs } from './scene/Gigs'
 import { Runtime } from './scene/Runtime'
 import { SetPieces } from './scene/SetPieces'
 import { Throws } from './scene/Throws'
@@ -17,6 +18,7 @@ export default function Game() {
       <Fest />
       <Later><Finds /></Later>
       <Later><SetPieces /></Later>
+      <Later><Gigs /></Later>
       <Throws />
     </>
   )

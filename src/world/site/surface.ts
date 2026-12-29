@@ -9,15 +9,25 @@ let cached: { cells: Cell[]; borders: Border[] } | undefined
 export const siteGround = () => (cached ??= partition(siteLayers()))
 
 const slab = (r: Rect, top: number, bottom: number): BoxCollider => ({ p: [(r.x0 + r.x1) / 2, (top + bottom) / 2, (r.z0 + r.z1) / 2], h: [(r.x1 - r.x0) / 2, (top - bottom) / 2, (r.z1 - r.z0) / 2] })
+const TILE = 40
+/** One rectangle of ground as blocks of at most `TILE` metres that meet edge to edge. */
+function tiles({ x0, x1, z0, z1 }: Rect, bottom: number): BoxCollider[] {
+  const nx = Math.ceil((x1 - x0) / TILE), nz = Math.ceil((z1 - z0) / TILE), w = (x1 - x0) / nx, d = (z1 - z0) / nz
+  return Array.from({ length: nx * nz }, (_, i) => {
+    const x = x0 + (i % nx) * w, z = z0 + Math.floor(i / nx) * d
+    return slab({ x0: x, x1: x + w, z0: z, z1: z + d }, 0, bottom)
+  })
+}
 /**
- * Solid ground a little past the outer wall, which nobody can cross. Four overlapping blocks leave a hole for the swimming pool, with a floor of its own
- * as deep as the pool's builders asked for, so no seam crosses a path and nobody can fall out of the world.
+ * Solid ground a little past the outer wall, which nobody can cross, with a hole for the swimming pool and a floor of its own as deep as the pool's
+ * builders asked for. The blocks must not overlap: with several tops at one height the physics reports slopes that are not there, and a scooter
+ * loses speed and hops on a flat road.
  */
 export function groundColliders(): BoxCollider[] {
   const { x0, x1, z0, z1 } = POOL_PIT, W = -150, E = 150, N = -210, S = 290, pit = POOL.pit, deep = pit - 1.4
   return [
-    slab({ x0: W, x1: x0, z0: N, z1: S }, 0, deep), slab({ x0: x1, x1: E, z0: N, z1: S }, 0, deep),
-    slab({ x0: W, x1: E, z0: N, z1: z0 }, 0, deep), slab({ x0: W, x1: E, z0: z1, z1: S }, 0, deep),
+    ...tiles({ x0: W, x1: E, z0: N, z1: z0 }, deep), ...tiles({ x0: W, x1: E, z0: z1, z1: S }, deep),
+    ...tiles({ x0: W, x1: x0, z0, z1 }, deep), ...tiles({ x0: x1, x1: E, z0, z1 }, deep),
     slab({ x0: x0 - 1, x1: x1 + 1, z0: z0 - 1, z1: z1 + 1 }, pit, deep),
     ...Object.values(COURT_RECTS).map((r) => slab(r, COURT_Y, -1)),
     ...COURT_TREADS.map((t) => slab(t, t.y, -1)),

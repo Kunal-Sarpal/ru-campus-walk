@@ -1,12 +1,12 @@
 # Rishihood Campus World
 
-Walk around Rishihood University, Sonipat, in your browser. There is a first-day story, side quests, a guided tour and a fest, and it works on phones.
+Walk around Rishihood University, Sonipat, in your browser. There is a first-day story, side quests, a guided tour, a fest and scooters to race around on, and it works on phones.
 
 **[Play it](https://ru-campus-walk.vercel.app)**
 
 ![The start screen, with the fountain and the front academic blocks behind it](docs/screenshot.jpg)
 
-This is an unofficial student project. Rishihood University does not run or approve it. Rooms we are unsure about are marked "Best guess" in the game.
+This is an unofficial student project. Rishihood University does not run or approve it. Rooms we are unsure about are marked "Best guess" in the game. The scooters, ramps and samosa lap are made up for fun: you will not find them on campus.
 
 ## Run it
 
@@ -37,7 +37,7 @@ React, three.js (through react-three-fiber), Rapier physics, zustand and Vite. E
 | `src/interiors` | The insides of the rooms |
 | `src/kit` | Shared walls, doors, furniture and materials |
 | `src/game` | Story, quests, people, map and menus |
-| `src/player` | Walking, cycling, camera and touch controls |
+| `src/player` | Walking, cycling, scooters, camera and touch controls |
 | `src/env`, `src/stage` | Time of day, weather, light and sound |
 
 ## Licence

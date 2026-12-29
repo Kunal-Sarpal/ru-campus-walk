@@ -2,13 +2,13 @@ import { useEffect } from 'react'
 import { actionForKey, clamp, type Action, type Held } from './logic'
 import { usePlayerState } from './state'
 
-type Press = 'jump' | 'interact' | 'view' | 'sit' | 'bike'
+type Press = 'jump' | 'interact' | 'view' | 'sit' | 'bike' | 'horn'
 
 /** Shared mutable input, filled by DOM events and drained by the player each frame. */
 export const input = {
   held: {
     forward: 0, back: 0, left: 0, right: 0, run: 0, turnLeft: 0, turnRight: 0,
-    jump: 0, interact: 0, view: 0, sit: 0, bike: 0,
+    jump: 0, interact: 0, view: 0, sit: 0, bike: 0, horn: 0,
   } as Held,
   stick: { x: 0, y: 0 },
   /** Unconsumed look movement in radians. */
@@ -16,7 +16,7 @@ export const input = {
   lookY: 0,
   /** Unconsumed wheel zoom in metres. */
   zoom: 0,
-  presses: { jump: false, interact: false, view: false, sit: false, bike: false } as Record<Press, boolean>,
+  presses: { jump: false, interact: false, view: false, sit: false, bike: false, horn: false } as Record<Press, boolean>,
 }
 
 const isPress = (a: Action): a is Press => a in input.presses

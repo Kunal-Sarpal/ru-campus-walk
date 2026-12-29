@@ -10,6 +10,7 @@ import { MapPanel } from './ui/MapPanel'
 import { MiniLayer } from './ui/Minis'
 import { Options } from './ui/Options'
 import { Card, Finale, LiftMenu, Opening, OrderPanel, RestPanel, Toasts } from './ui/Small'
+import { Ride } from './ui/Ride'
 import { Start } from './ui/Start'
 import { TalkBox } from './ui/Talk'
 import { TourBar } from './ui/Tour'
@@ -53,6 +54,7 @@ export function Overlay() {
   return (
     <div className="ru-ui">
       {!busy && ready && <Hud />}
+      {!busy && ready && <Ride />}
       {!ready && panel !== 'start' && <Arriving />}
       {tour !== null && <TourBar key="tour" stop={tour} />}
       {Open && <Open />}

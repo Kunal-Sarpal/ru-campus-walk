@@ -2,9 +2,9 @@ import { Vector3, type BufferGeometry } from 'three'
 import { expect, test } from 'vitest'
 import { AvatarRig } from '../src/player/avatarRig'
 import { MeshBuilder } from '../src/player/meshBuilder'
-import { BIKE, cadence, type AvatarPose } from '../src/player/pose'
+import { BIKE, SCOOT, cadence, type AvatarPose } from '../src/player/pose'
 
-const POSES: AvatarPose[] = ['idle', 'walk', 'run', 'sit', 'sitGround', 'ride', 'jump']
+const POSES: AvatarPose[] = ['idle', 'walk', 'run', 'sit', 'sitGround', 'ride', 'scoot', 'jump']
 
 /** Positive when faces point outward. */
 function volume(g: BufferGeometry) {
@@ -96,4 +96,16 @@ test('riding puts feet on the pedals and hands on the bars', () => {
 test('only moving poses advance the gait', () => {
   expect(cadence('idle', 3)).toBe(0)
   expect(cadence('run', 5)).toBeGreaterThan(cadence('walk', 2))
+})
+
+test('a scooter rider has feet on the board and hands on the grips', () => {
+  const rig = new AvatarRig('low')
+  for (let i = 0; i < 20; i++) rig.update(0.1, 'scoot', 9, true)
+  rig.mesh.updateMatrixWorld(true)
+  const bones = rig.mesh.skeleton.bones, foot = bones[8].localToWorld(new Vector3(0, -0.38, 0)), hand = bones[4].localToWorld(new Vector3(0, -0.26, 0))
+  expect(foot.y).toBeCloseTo(SCOOT.board.y + 0.06, 1)
+  expect(Math.abs(foot.z - SCOOT.board.z)).toBeLessThan(0.06)
+  expect(Math.abs(hand.y - SCOOT.grip.y)).toBeLessThan(0.08)
+  expect(Math.abs(hand.z - SCOOT.grip.z)).toBeLessThan(0.08)
+  expect(Math.abs(-hand.x - SCOOT.grip.x)).toBeLessThan(0.07)
 })

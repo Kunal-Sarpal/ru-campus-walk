@@ -4,6 +4,7 @@ import type { P3, Weather } from '../types'
 import { COLLECTIBLES } from './data/collectibles'
 import type { NpcId } from './data/npcs'
 import { TRAVEL, type Travel } from './data/places'
+import { startLap } from './gigs/run'
 import { award, gainXp, skipTo, talkTo, travel } from './director'
 import { useSave } from './save'
 import { show, useSession } from './session'
@@ -24,9 +25,12 @@ export interface Outing {
   /** Who starts talking on arrival. */
   talk?: NpcId
   bike?: string
+  /** Starts the scooter lap, which has its own place and hour. */
+  lap?: boolean
 }
 const N = 0, E = -Math.PI / 2
 export const OUTINGS: readonly Outing[] = [
+  { id: 'lap', name: 'Samosa Lap', line: 'Scooter, ramps, twelve rings', say: 'Hold Shift to boost, Space to drift.', to: { p: [46.5, 0.1, 150], heading: N }, hour: 17, lap: true },
   { id: 'fest', name: 'Damru Fest', line: 'Big stage, bulbs and bunting', say: 'The stage is lit. Food stalls are on the lawn by the neem tree.', to: { p: [-12, 0.1, -67], heading: N }, hour: 19.4, dark: true },
   { id: 'ride', name: 'Cycle the campus', line: 'You start on the saddle', say: 'Straight up the main drive, all the way to the hostels.', to: { p: [46.5, 0.1, 168], heading: N }, hour: 17, bike: 'site:gate-1' },
   { id: 'mess', name: 'Eat at the mess', line: 'Two storeys of glass, one hot plate', say: 'Dhaniya bhaiya is at the counter at the back.', to: 'room:mess', hour: 13 },
@@ -72,6 +76,7 @@ export function explore(id: string) {
   game.set({ weather: o.weather ?? 'clear' })
   arrive(found?.at ?? (typeof o.to === 'string' ? TRAVEL.find((t) => t.id === o.to)! : o.to), o.name, found?.say ?? o.say, o.dark && isNight(game.hour) ? undefined : o.hour)
   if (o.bike) mountBicycle(o.bike)
+  if (o.lap) startLap()
   if (o.talk) talkTo(o.talk)
   if (save.outings.includes(o.id)) return
   const outings = [...save.outings, o.id]

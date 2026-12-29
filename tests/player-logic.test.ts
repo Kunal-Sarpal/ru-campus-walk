@@ -5,7 +5,7 @@ import {
 } from '../src/player/logic'
 
 const none: Held = {
-  forward: 0, back: 0, left: 0, right: 0, run: 0, turnLeft: 0, turnRight: 0, jump: 0, interact: 0, view: 0, sit: 0, bike: 0,
+  forward: 0, back: 0, left: 0, right: 0, run: 0, turnLeft: 0, turnRight: 0, jump: 0, interact: 0, view: 0, sit: 0, bike: 0, horn: 0,
 }
 const still = { x: 0, y: 0 }
 

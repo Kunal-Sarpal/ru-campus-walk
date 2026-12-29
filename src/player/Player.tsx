@@ -4,22 +4,27 @@ import {
   CapsuleCollider, RigidBody, useBeforePhysicsStep, useRapier, type RapierCollider, type RapierRigidBody,
 } from '@react-three/rapier'
 import { memo, useEffect, useMemo, useRef, type RefObject } from 'react'
-import { Vector3, type Group } from 'three'
+import { PerspectiveCamera, Vector3, type Group } from 'three'
 import { useGame } from '../state/store'
 import type { P3 } from '../types'
 import { useAvatarRig } from './Avatar'
 import { RiddenBicycle } from './Bicycle'
 import { aimCamera, CAMERA_RADIUS, createCameraRig, placeCamera, turnCamera } from './camera'
+import { freshDrive, kindOf, ride, stepDrive, DRIVE } from './drive'
 import { attachInput, input, takePress } from './input'
 import { clearPrompt, interact, refreshPrompt } from './interaction'
-import { approachAngle, cameraRelative, damp, dampAngle, headingOf, moveAxes, wrapAngle } from './logic'
-import { CAPSULE, CENTRE, createMotor, restMotor, stepMotor, teleportMotor, type Motor } from './motor'
+import { approachAngle, cameraRelative, clamp, damp, dampAngle, headingOf, moveAxes, wrapAngle } from './logic'
+import { CAPSULE, CENTRE, createMotor, RIDE, restMotor, stepMotor, teleportMotor, type Motor } from './motor'
 import { SEAT_HEIGHT, type AvatarPose } from './pose'
-import { commands, isCameraSuspended, playerPose, usePlayerState, type Seat } from './state'
+import { commands, isCameraSuspended, mayDrive, playerPose, usePlayerState, type Seat } from './state'
+import { RiddenScooter } from './Vehicles'
 
 export const SPEED = { walk: 2.1, run: 5.2, bike: 6.8, bikeFast: 9.5 }
-const EYE = { stand: 1.56, sit: 1.2, ground: 0.78, ride: 1.58 }
+const EYE = { stand: 1.56, sit: 1.2, ground: 0.78, ride: 1.58, scoot: 1.5 }
 const KEY_TURN = 2.3
+/** Degrees the lens opens at full boost, and metres the camera drops back. */
+const RUSH = { lens: 18, pull: 1.3 }
+const LENS = 60
 const FALL_LIMIT = -20
 const SAVE_SECONDS = 4
 const PROMPT_SECONDS = 0.1
@@ -60,7 +65,7 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
   const { world, rapier, isPaused } = useRapier()
   const canvas = useThree((s) => s.gl.domElement)
   const colors = useGame((s) => s.avatar)
-  const riding = usePlayerState((s) => s.riding !== null)
+  const riding = usePlayerState((s) => s.riding)
   const avatar = useAvatarRig('high', true)
 
   const body = useRef<RapierRigidBody>(null)
@@ -75,6 +80,7 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
   const live = useMemo(() => ({
     camera: createCameraRig(),
     axes: { x: 0, y: 0 },
+    drive: { gas: 0, steer: 0, drift: false, nitro: false },
     want: { x: 0, z: 0 },
     at: new Vector3(),
     target: new Vector3(),
@@ -86,6 +92,12 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
     facing: 0,
     lean: 0,
     bikeSpeed: 0,
+    /** Scooter: nose up or down, how far the lens is open, and how much the view shakes. */
+    pitch: 0,
+    rush: 0,
+    shake: 0,
+    knocks: 0,
+    landings: 0,
     seat: null as Seat | null,
     seatBlend: 0,
     seatAt: new Vector3(),
@@ -98,8 +110,12 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
     sinceFall: REPEAT_FALL_SECONDS,
   }), [])
 
+  const { drive } = live
+
   useEffect(() => attachInput(canvas), [canvas])
   useEffect(() => { avatar.setColors(colors) }, [avatar, colors])
+
+  const resetRide = (heading: number) => { Object.assign(ride, freshDrive(heading), { speed: 0, air: 0 }) }
 
   const move = (to: P3, facing: number) => {
     const m = motor.current
@@ -109,6 +125,7 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
     live.at.copy(live.target)
     live.heading = live.facing = wrapAngle(facing)
     live.bikeSpeed = live.lean = 0
+    resetRide(live.heading)
     aimCamera(live.camera, facing, useGame.getState().view)
     playerPose.position.copy(live.target)
     playerPose.heading = playerPose.cameraYaw = live.heading
@@ -205,6 +222,8 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
       usePlayerState.setState({ riding: commands.mount })
       commands.mount = null
       live.bikeSpeed = 0
+      live.heading = live.camera.yaw
+      resetRide(live.heading)
       clearPrompt()
     }
   }
@@ -224,6 +243,40 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
     }
   }
 
+  /** One physics step on the scooter. */
+  const driveStep = (m: Motor, dt: number) => {
+    const { held, stick } = input, at = m.body.translation()
+    takePress('jump')
+    if (takePress('horn')) ride.horn++
+    // A thumb pushed most of the way is full gas, so steering does not cost speed.
+    drive.gas = clamp((held.forward > 0 ? 1 : 0) - (held.back > 0 ? 1 : 0) + clamp(stick.y * 1.6, -1, 1), -1, 1)
+    drive.steer = clamp((held.right > 0 ? 1 : 0) - (held.left > 0 ? 1 : 0) + stick.x, -1, 1)
+    drive.drift = held.jump > 0
+    drive.nitro = held.run > 0
+    if (m.hold > 0) ride.vx = ride.vz = 0
+    else stepDrive(ride, drive, m.grounded, dt)
+    // Doors: scooters stay outside.
+    const ahead = 0.16, feet = at.y - CENTRE + 0.2
+    if ((ride.vx || ride.vz) && mayDrive(at.x, feet, at.z) && !mayDrive(at.x + ride.vx * ahead, feet, at.z + ride.vz * ahead)) {
+      if (Math.hypot(ride.vx, ride.vz) > 1) ride.refused++
+      ride.vx = ride.vz = m.vx = m.vz = 0
+    }
+    stepMotor(m, ride.vx, ride.vz, false, 60, dt, RIDE)
+    if (m.bumped > 0) {
+      ride.vx = m.vx
+      ride.vz = m.vz
+      ride.knocks++
+      ride.lastKnock = m.bumped
+    } else if (m.vx === 0 && m.vz === 0) ride.vx = ride.vz = 0
+    if (m.landed > 0.12) {
+      ride.landings++
+      ride.lastAir = m.landed
+    }
+    ride.air = m.grounded ? 0 : m.airTime
+    ride.speed = m.speed
+    live.heading = ride.heading
+  }
+
   useBeforePhysicsStep(() => {
     const m = motor.current
     if (!m) return
@@ -234,6 +287,11 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
       restMotor(m)
       return
     }
+    if (ui.riding !== null && kindOf(ui.riding) === 'scooter') {
+      driveStep(m, dt)
+      return
+    }
+    takePress('horn')
     const axes = moveAxes(live.axes, input.held, input.stick)
     const want = cameraRelative(live.want, axes, live.camera.viewYaw)
     const push = Math.hypot(want.x, want.z)
@@ -269,6 +327,7 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
     const ui = usePlayerState.getState()
     const { view } = useGame.getState()
     const calm = ui.reducedMotion
+    const scooter = ride.active = ui.riding !== null && kindOf(ui.riding) === 'scooter'
     if (isPaused) m.speed = 0
 
     // Until a physics step has run, the interpolated transform still belongs to the place we left.
@@ -297,7 +356,13 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
     const turn = (input.held.turnLeft > 0 ? 1 : 0) - (input.held.turnRight > 0 ? 1 : 0)
     turnCamera(live.camera, input.lookX + turn * KEY_TURN * dt, input.lookY, input.zoom, view, dt)
     input.lookX = input.lookY = input.zoom = 0
-    if (ui.riding !== null && !calm && live.camera.idle > 1.2 && live.axes.y > 0.2) {
+    if (scooter) {
+      // The view swings in behind the scooter, more quickly the faster it goes.
+      if (live.camera.idle > 0.7 && ride.speed > 1.5 && drive.gas > -0.05) {
+        live.camera.yaw = dampAngle(live.camera.yaw, live.heading - ride.slip * 0.4, 1.6 + ride.speed * 0.16, dt)
+        if (view === 'third') live.camera.pitch = damp(live.camera.pitch, -0.2, 1.5, dt)
+      }
+    } else if (ui.riding !== null && !calm && live.camera.idle > 1.2 && live.axes.y > 0.2) {
       live.camera.yaw = dampAngle(live.camera.yaw, live.heading, 1.4, dt)
     }
 
@@ -309,17 +374,24 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
     if (live.seatBlend > 0) shown.lerp(live.seatAt, live.seatBlend)
     live.facing = dampAngle(live.facing, live.heading, ui.riding !== null || view === 'first' ? 40 : 13, dt)
     figure.current.position.copy(shown)
-    figure.current.rotation.set(0, live.facing, 0)
+    figure.current.rotation.set(0, live.facing, 0, 'YXZ')
 
     let pose: AvatarPose = 'idle'
     if (sitting) pose = live.onGround ? 'sitGround' : 'sit'
+    else if (scooter) pose = 'scoot'
     else if (ui.riding !== null) pose = 'ride'
     else if (!m.grounded && m.airTime > 0.16 && m.hold === 0) pose = 'jump'
     else if (m.speed > 3.4) pose = 'run'
     else if (m.speed > 0.15) pose = 'walk'
     const { phase: before } = avatar
     avatar.update(dt, pose, m.speed, calm)
-    if (ui.riding !== null) {
+    if (scooter) {
+      const fast = Math.min(1, ride.speed / 9), nose = m.grounded ? Math.atan2(m.climb, Math.max(4, ride.speed)) : clamp(m.vy * 0.05, -0.35, 0.4)
+      live.lean = damp(live.lean, -ride.steer * fast * (ride.drifting ? 0.46 : 0.34), 9, dt)
+      live.pitch = damp(live.pitch, nose + (ride.boosting && m.grounded ? 0.09 : 0), 10, dt)
+      figure.current.rotation.x = live.pitch
+      figure.current.rotation.z = calm ? 0 : live.lean
+    } else if (ui.riding !== null) {
       phase.current = avatar.phase
       roll.current = (roll.current + (m.speed / 0.33) * dt) % (Math.PI * 2)
       // Coasting: keep the feet still when nobody is pedalling.
@@ -328,8 +400,18 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
     }
 
     // Camera position.
-    const eye = sitting ? (live.onGround ? EYE.ground : EYE.sit) : ui.riding !== null ? EYE.ride : EYE.stand
+    const eye = sitting ? (live.onGround ? EYE.ground : EYE.sit) : scooter ? EYE.scoot : ui.riding !== null ? EYE.ride : EYE.stand
     live.eye = damp(live.eye, eye, calm ? 100 : 9, dt)
+    // Speed is felt through the lens, a longer boom and a little shaking. None of it in calm mode.
+    const rush = scooter && !calm ? clamp((ride.speed - 5) / (DRIVE.boost - 5), 0, 1) : 0
+    live.rush = damp(live.rush, rush, ride.boosting ? 5 : 3, dt)
+    if (live.rush < 0.004) live.rush = 0
+    live.camera.pull = live.rush * RUSH.pull
+    if (live.landings !== ride.landings) live.shake = Math.max(live.shake, Math.min(1, ride.lastAir))
+    if (live.knocks !== ride.knocks) live.shake = Math.max(live.shake, Math.min(1, ride.lastKnock / 10))
+    live.landings = ride.landings
+    live.knocks = ride.knocks
+    live.shake = damp(live.shake, 0, 7, dt)
     if (isCameraSuspended()) {
       live.camera.fresh = true
       avatar.mesh.visible = true
@@ -338,6 +420,16 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
       avatar.mesh.visible = placeCamera(
         live.camera, camera, shown, live.eye, view, world, ball.current, m.collider, EXCLUDE_SENSORS | ONLY_FIXED, calm, dt,
       )
+      const lens = LENS + live.rush * RUSH.lens
+      if (camera instanceof PerspectiveCamera && Math.abs(camera.fov - lens) > 0.02) {
+        camera.fov = lens
+        camera.updateProjectionMatrix()
+      }
+      if (scooter && !calm && live.shake > 0.01) {
+        const t = performance.now() * 0.001
+        camera.position.y += Math.sin(t * 71) * live.shake * 0.07
+        camera.rotation.z += Math.sin(t * 53) * live.shake * 0.02
+      }
     }
 
     playerPose.heading = live.heading
@@ -376,7 +468,7 @@ export function Player({ spawn = [0, 0, 0], heading = 0, resume = true }: Player
       <Capsule body={body} collider={collider} anchor={anchor} />
       <group ref={figure}>
         <primitive object={avatar.mesh} castShadow receiveShadow />
-        {riding && <RiddenBicycle phase={phase} roll={roll} />}
+        {riding !== null && (kindOf(riding) === 'scooter' ? <RiddenScooter id={riding} /> : <RiddenBicycle phase={phase} roll={roll} />)}
       </group>
     </>
   )

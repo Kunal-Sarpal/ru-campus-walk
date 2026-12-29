@@ -1,3 +1,4 @@
+import { buildRamps } from './ramps'
 import { Batch } from '../../kit'
 import { buildCourts, buildEdges, siteGround } from './surface'
 import { buildGate1, buildGate2 } from './gates'
@@ -18,6 +19,7 @@ export function buildSite(): { campus: Batch; beyond: Batch; nets: Nets } {
   buildGate2(campus, nets)
   buildTower(campus, nets)
   buildStructures(campus, nets)
+  buildRamps(campus)
   buildSignFrames(campus)
   buildHedges(campus)
   buildShells(campus)

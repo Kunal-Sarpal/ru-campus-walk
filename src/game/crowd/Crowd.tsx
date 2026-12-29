@@ -4,14 +4,16 @@ import {
   CanvasTexture, DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, Sphere, Vector3,
 } from 'three'
 import { crowdDensity, env } from '../../env'
-import { playerPose, prefersReducedMotion, registerInteractable, usePlayerState } from '../../player'
+import { playerPose, prefersReducedMotion, registerInteractable, ride, usePlayerState } from '../../player'
 import { useGame } from '../../state/store'
 import type { Interactable } from '../../types'
 import { talkTo, chatWith } from '../director'
+import { shout, stunt } from '../gigs/live'
 import { useSave } from '../save'
 import { useSession } from '../session'
 import { STRIDE, buildCast, loopSeconds, step, type Actor } from './actors'
 import { CLIPS, CLIP_START, bakeClips } from './clips'
+import { dodge, LEAP, LEAP_SECONDS } from './dodge'
 import { buildFigures, crowdMaterial, palette } from './figure'
 
 /** Most people drawn at once, and how far away each kind of figure is used. */
@@ -19,6 +21,10 @@ const LIMIT = { low: 26, medium: 44, high: 64 } as const
 const NEAR = 24, FAR = { low: 70, medium: 110, high: 150 } as const
 const INDOOR_REACH = 42
 const AWAY = -1e4
+/** A leap out of the way: the jump, a while of shaking a fist, and the walk back. Seconds. */
+const SHAKE_UNTIL = 2.1, BACK_AT = 3, CALM = 99, NEAR_MISS = 2.4
+const ease = (t: number) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k) }
+const aside = (t: number) => (t < LEAP_SECONDS ? ease(t / LEAP_SECONDS) : t < SHAKE_UNTIL ? 1 : 1 - ease((t - SHAKE_UNTIL) / (BACK_AT - SHAKE_UNTIL)))
 const wrapTurn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
 function blobTexture() {
@@ -57,7 +63,7 @@ function make() {
   const dispose = () => {
     for (const d of [figures.near, figures.far, flat, blob, shade, material, poses, colors, near.m, far.m, shadows]) d.dispose()
   }
-  return { actors, near, far, shadows, dispose, picked: new Array<Actor>(actors.length), away: new Float32Array(actors.length) }
+  return { actors, near, far, shadows, dispose, picked: new Array<Actor>(actors.length), away: new Float32Array(actors.length), leapt: new Float32Array(actors.length).fill(CALM), way: new Float32Array(actors.length * 2), missed: new Uint8Array(actors.length), index: new Map(actors.map((a, i) => [a, i])) }
 }
 
 const m = new Matrix4(), view = new Matrix4(), frustum = new Frustum(), ball = new Sphere(new Vector3(), 1.2)
@@ -66,7 +72,7 @@ const m = new Matrix4(), view = new Matrix4(), frustum = new Frustum(), ball = n
 export function Crowd() {
   const crowd = useMemo(make, [])
   useEffect(() => crowd.dispose, [crowd])
-  const live = useRef({ sinceCheck: 9, hour: -99, fest: false, x: 1e9, z: 1e9, stranger: null as Actor | null })
+  const live = useRef({ sinceCheck: 9, hour: -99, fest: false, x: 1e9, z: 1e9, stranger: null as Actor | null, horn: 0, scare: 0 })
 
   // Named people can always be spoken to; passers-by share one prompt that follows the nearest.
   const stranger = useMemo<Interactable>(() => ({
@@ -86,7 +92,7 @@ export function Crowd() {
 
   useFrame(({ camera }, delta) => {
     const dt = Math.min(delta, 0.1), l = live.current, { x, y, z } = playerPose.position, { quality } = useGame.getState()
-    const { actors, away, picked, near, far, shadows } = crowd, calm = prefersReducedMotion()
+    const { actors, away, picked, near, far, shadows, leapt, way, missed, index } = crowd, calm = prefersReducedMotion()
     const talking = useSession.getState().talk?.actor ?? null
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
@@ -109,6 +115,11 @@ export function Crowd() {
       }
     }
 
+    if (ride.horn !== l.horn) l.scare = 0.7
+    l.horn = ride.horn
+    l.scare = Math.max(0, l.scare - dt)
+    const risky = ride.active && ride.speed > 4
+
     let count = 0, best: Actor | null = null, least = 1.7, named = false
     const limit = LIMIT[quality], reach = FAR[quality]
     for (let i = 0; i < actors.length; i++) {
@@ -116,9 +127,23 @@ export function Crowd() {
       if (!a.shown) continue
       const dx = x - a.p[0], dz = z - a.p[2], d = Math.hypot(dx, dz), level = Math.abs(a.p[1] - y) < 1.5
       a.held = talking === a.name
+      const t = leapt[i] = Math.min(CALM, leapt[i] + dt), busy = t < BACK_AT
+      const chair = a.clip === 'eat' || a.clip === 'sit' || a.clip === 'read' || a.clip === 'type' || a.clip === 'ground'
+      if (risky && level && d < 16 && !chair && !a.indoor && t > SHAKE_UNTIL) {
+        const to = dodge(-dx, -dz, ride.vx, ride.vz, l.scare > 0 ? 1.4 : 0)
+        if (to) {
+          leapt[i] = 0
+          missed[i] = 0
+          way[i * 2] = to[0]
+          way[i * 2 + 1] = to[1]
+          shout(a.p[0] + to[0] * LEAP, a.p[1], a.p[2] + to[1] * LEAP)
+        }
+      }
+      // It counts once the scooter is level with them, not when they first jump.
+      if (busy && !missed[i] && risky && d < NEAR_MISS && dx * ride.vx + dz * ride.vz > 0) { missed[i] = 1; stunt.near++ }
       const blocked = level && d < 1.15
       if (a.track) {
-        const stopped = a.held || (blocked && !(a.clip === 'run'))
+        const stopped = a.held || busy || (blocked && !(a.clip === 'run'))
         a.clip = a.speed > 2 ? 'run' : 'walk'
         if (stopped) a.clip = 'idle'
         else step(a, dt)
@@ -127,7 +152,7 @@ export function Crowd() {
       const seated = a.clip === 'eat' || a.clip === 'sit' || a.clip === 'read' || a.clip === 'type' || a.clip === 'ground'
       const turn = !seated && level && (a.held || (d < (a.npc ? 3.4 : 1.6) && a.clip !== 'run' && a.clip !== 'walk'))
       // Reetha moves to another counter with the chosen hostel, so named people's own record counts.
-      const goal = turn ? Math.atan2(-dx, -dz) : (a.npc ?? a).heading
+      const goal = turn || (busy && t > LEAP_SECONDS) ? Math.atan2(-dx, -dz) : (a.npc ?? a).heading
       a.facing += wrapTurn(goal - a.facing) * (1 - Math.exp(-7 * dt))
       if (a.npc) named ||= level && d < (a.npc.radius ?? 2.1)
       else if (level && d < least) { least = d; best = a }
@@ -143,7 +168,7 @@ export function Crowd() {
       picked[k] = a
     }
     // People with something to say come first.
-    if (named) best = null
+    if (named || risky) best = null
     l.stranger = best
     const free = !usePlayerState.getState().sitting
     stranger.position[0] = best && free ? best.p[0] : 0
@@ -159,10 +184,14 @@ export function Crowd() {
       const e = m.elements
       e[0] = c; e[1] = 0; e[2] = -s; e[3] = 0; e[4] = 0; e[5] = a.tall; e[6] = 0; e[7] = 0
       e[8] = s; e[9] = 0; e[10] = c; e[11] = 0; e[12] = a.p[0]; e[13] = a.p[1]; e[14] = a.p[2]; e[15] = 1
+      const who = index.get(a)!, t = leapt[who], off = t < BACK_AT ? aside(t) * LEAP : 0, clip = t < 0.6 ? 'leap' : t < SHAKE_UNTIL ? 'shake' : t < BACK_AT ? 'walk' : a.clip
+      e[12] += way[who * 2] * off
+      e[14] += way[who * 2 + 1] * off
+      if (t < LEAP_SECONDS) e[13] += Math.sin((t / LEAP_SECONDS) * Math.PI) * 0.42
       set.m.setMatrixAt(at, m)
-      const { frames } = CLIPS[a.clip], moving = a.clip === 'walk' || a.clip === 'run'
-      const phase = calm && !moving ? 0 : ((moving ? a.time : a.time / loopSeconds(a.clip)) % 1) * frames
-      const frame = Math.floor(phase) % frames, start = CLIP_START[a.clip]
+      const { frames } = CLIPS[clip], moving = clip === 'walk' || clip === 'run'
+      const phase = clip === 'leap' ? (t / 0.6) * (frames - 1.01) : calm && !moving ? 0 : ((moving ? a.time : a.time / loopSeconds(clip)) % 1) * frames
+      const frame = Math.floor(phase) % frames, start = CLIP_START[clip]
       set.anim.setXYZW(at, start + frame, start + ((frame + 1) % frames), phase - Math.floor(phase), a.row)
       const wide = a.clip === 'ground' ? 1.5 : 1.05
       e[0] = wide; e[2] = 0; e[5] = 1; e[8] = 0; e[10] = wide; e[13] = a.p[1] + 0.022

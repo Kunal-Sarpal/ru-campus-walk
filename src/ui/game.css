@@ -542,3 +542,49 @@
 /* ---------------------------------------------------------------- arriving before the campus is up */
 .ru-arriving { position: absolute; left: 50%; bottom: calc(var(--bottom) + 28px); transform: translateX(-50%); width: min(320px, calc(100vw - 24px)); padding: 12px 18px 14px; background: var(--stone); border-bottom: 4px solid var(--brick); box-shadow: var(--lift); }
 .ru-arriving .ru-meter i { transition: transform 0.25s ease-out; }
+
+/* ---------------------------------------------------------------- scooters: yellow and black, like the ramps and every auto in Sonipat */
+.ru-ride { position: absolute; inset: 0; overflow: hidden; --sun: #f5b921; --tar: #1d1a18; }
+.ru-ride p, .ru-ride h2 { margin: 0; }
+.ru-dash { position: absolute; right: var(--right); bottom: calc(var(--bottom) + 8px); width: 196px; padding: 8px 14px 12px; color: #fff; background: rgb(29 26 24 / 0.86); border-left: 6px solid var(--sun); transform: skewX(-7deg); }
+.ru-dash p { font-size: 15px; line-height: 1; text-align: right; }
+.ru-dash b { font-size: 50px; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.ru-dash small { display: block; margin-top: 3px; font-size: 12px; line-height: 1; }
+.ru-boost { height: 10px; margin-top: 8px; background: rgb(255 255 255 / 0.2); overflow: hidden; }
+.ru-boost i { display: block; height: 100%; background: var(--sun); transform-origin: left; }
+.ru-boost i[data-hot] { background: #ff5a1f; }
+.ru-lap { position: absolute; left: 50%; top: var(--top); transform: translateX(-50%) skewX(-7deg); display: grid; justify-items: center; padding: 6px 22px 8px; color: var(--tar); background: var(--sun); font-size: 14px; font-weight: 600; line-height: 1.3; box-shadow: var(--lift); white-space: nowrap; }
+.ru-lap b { font-size: 34px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.ru-lap i { font-style: normal; }
+.ru-stunt, .ru-banked { position: absolute; left: 50%; top: 27%; transform: translateX(-50%) skewX(-7deg); padding: 3px 14px 5px; color: #fff; background: rgb(29 26 24 / 0.82); font-size: clamp(18px, 4.6vw, 26px); font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: pre; }
+.ru-banked { top: calc(27% + 48px); color: var(--tar); background: var(--sun); animation: ru-bank 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+.ru-banked[data-lost] { color: #fff; background: var(--red); }
+@keyframes ru-bank { from { transform: translateX(-50%) skewX(-7deg) scale(1.35); opacity: 0; } }
+.ru-shout { position: absolute; left: 0; top: 0; padding: 4px 11px 5px; background: #fff; color: var(--tar); border-radius: 14px 14px 14px 3px; font-size: 16px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); will-change: transform; }
+.ru-shout[hidden], .ru-stunt[hidden] { display: none; }
+.ru-ridehint { position: absolute; left: 50%; bottom: calc(var(--bottom) + 24px); transform: translateX(-50%); display: flex; gap: 16px; padding: 9px 14px; font-size: 15px; font-weight: 600; background: var(--stone); border-bottom: 4px solid var(--sun); box-shadow: var(--lift); white-space: nowrap; }
+.ru-ridehint span { display: flex; gap: 7px; align-items: center; }
+.ru-won { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -20%); width: min(440px, calc(100vw - 24px)); padding: 16px 22px 20px; text-align: center; background: var(--stone); border-top: 12px solid #a9683a; box-shadow: 0 18px 50px rgb(28 12 8 / 0.5); animation: ru-swap 0.35s ease-out; }
+.ru-won[data-medal='0'] { border-color: var(--sun); }
+.ru-won[data-medal='1'] { border-color: #aeb6bd; }
+.ru-won[data-medal='-1'] { border-color: var(--brick); }
+.ru-won h2 { font-size: clamp(32px, 9vw, 46px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: var(--red); }
+.ru-won p { margin-top: 6px; }
+.ru-won div { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+.ru-won kbd { margin-left: 8px; background: rgb(0 0 0 / 0.35); }
+.ru-purse { padding: 5px 12px; font-weight: 800; font-size: 17px; color: #1d1a18; background: #f5b921; box-shadow: var(--lift); font-variant-numeric: tabular-nums; }
+@media (hover: none) and (pointer: coarse) {
+  .ru-dash { left: 50%; right: auto; bottom: calc(var(--bottom) + 4px); width: 118px; padding: 6px 10px 8px; transform: translateX(-58%) skewX(-7deg); }
+  .ru-dash b { font-size: 32px; }
+  .ru-dash p { font-size: 13px; }
+}
+@media (max-width: 700px) {
+  /* Under the place name, so that the ring ahead stays in sight. */
+  .ru-lap { left: calc(var(--left) + 6px); top: calc(var(--top) + 168px); transform: skewX(-7deg); justify-items: start; padding: 4px 14px 6px; }
+  .ru-dash { left: calc(var(--left) + 6px); right: auto; bottom: calc(var(--bottom) + 168px); transform: skewX(-7deg); }
+  .ru-won { top: 46%; }
+  .ru-lap b { font-size: 26px; }
+  .ru-stunt { top: 37%; }
+  .ru-banked { top: calc(37% + 42px); }
+}
+@media (max-height: 480px) { .ru-won { top: 20%; padding-block: 8px 12px; } .ru-dash { transform: translateX(-50%) skewX(-7deg) scale(0.86); transform-origin: bottom; } }

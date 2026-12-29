@@ -48,7 +48,7 @@
   bottom: calc(22px + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: 56px 68px;
-  grid-template-areas: '. view' 'leave use' 'run jump';
+  grid-template-areas: 'horn view' 'leave use' 'run jump';
   gap: 12px;
   align-items: center;
   justify-items: center;
@@ -82,6 +82,10 @@
 .pl-pad:disabled { opacity: 0.4; }
 .pl-view { grid-area: view; width: 48px; height: 48px; }
 .pl-leave { grid-area: leave; }
+.pl-horn { grid-area: horn; width: 48px; height: 48px; }
+.pl-word { font: 700 14px/1 var(--font); }
+.pl-word:active { background: #b3262e; color: #f5f0e8; }
+.pl-run.pl-word { width: 60px; height: 60px; }
 .pl-run { grid-area: run; }
 .pl-use { grid-area: use; width: 68px; height: 68px; }
 .pl-use:not(:disabled) { background: #b3262e; border-color: #f5f0e8; }

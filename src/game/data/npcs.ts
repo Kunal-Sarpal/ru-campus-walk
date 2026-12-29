@@ -7,7 +7,7 @@ import { roomById } from '../../world/rooms'
  * Everyone here is invented. All names are foods and spices, chosen so nobody can mistake them for real students or
  * staff. Placement and habits are invented too.
  */
-export type Clip = 'idle' | 'talk' | 'phone' | 'wave' | 'walk' | 'run' | 'sit' | 'eat' | 'read' | 'type' | 'ground' | 'shoot' | 'cheer' | 'serve'
+export type Clip = 'idle' | 'talk' | 'phone' | 'wave' | 'walk' | 'run' | 'sit' | 'eat' | 'read' | 'type' | 'ground' | 'shoot' | 'cheer' | 'serve' | 'leap' | 'shake'
 export interface Look {
   /** Index into the skin and hair lists. */
   skin: number

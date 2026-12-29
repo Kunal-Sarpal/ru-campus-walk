@@ -114,6 +114,10 @@ let floorCheck: FloorCheck = () => true
  * yes, however long that takes, and a player on foot is stopped at the door instead of walking onto nothing.
  */
 export function setFloorCheck(check: FloorCheck | null) { floorCheck = check ?? (() => true) }
+let driveCheck: FloorCheck = () => true
+/** Says where a scooter may go. The game sets it, to keep them out of buildings. */
+export function setDriveCheck(check: FloorCheck | null) { driveCheck = check ?? (() => true) }
+export const mayDrive: FloorCheck = (x, y, z) => driveCheck(x, y, z)
 export const isFloorLoaded: FloorCheck = (x, y, z) => floorCheck(x, y, z)
 
 let cameraHolds = 0

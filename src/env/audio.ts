@@ -324,6 +324,56 @@ export function uiChime(kind: Chime = 'tap'): void {
   })
 }
 
+interface Engine { of: Graph; low: OscillatorNode; high: OscillatorNode; tone: BiquadFilterNode; out: GainNode; skid: GainNode }
+let engine: Engine | null = null
+/** The scooter's own sound. Call every frame while riding, and once with null on getting off. */
+export function engineSound(s: { speed: number; boosting: boolean; drifting: boolean; air: number } | null): void {
+  const g = audible()
+  if (!g || (!s && !engine)) return
+  if (engine?.of !== g) {
+    const { ctx } = g, out = ctx.createGain(), tone = ctx.createBiquadFilter(), low = ctx.createOscillator(), high = ctx.createOscillator(), skid = ctx.createGain(), band = ctx.createBiquadFilter(), noise = ctx.createBufferSource()
+    out.gain.value = skid.gain.value = 0
+    low.type = 'sawtooth'
+    high.type = 'square'
+    tone.type = 'lowpass'
+    low.connect(tone)
+    high.connect(tone)
+    tone.connect(out).connect(g.near)
+    noise.buffer = g.white
+    noise.loop = true
+    band.type = 'bandpass'
+    band.frequency.value = 1700
+    band.Q.value = 2.5
+    noise.connect(band).connect(skid).connect(g.near)
+    low.start()
+    high.start()
+    noise.start()
+    engine = { of: g, low, high, tone, out, skid }
+  }
+  const t = g.ctx.currentTime, { low, high, tone, out, skid } = engine, k = s ? Math.min(1, s.speed / 18) : 0
+  // Three gears, so the note climbs, drops and climbs again.
+  const gear = (k * 3) % 1, pitch = 44 + k * 42 + gear * 26 + (s?.air ? 24 : 0) + (s?.boosting ? 16 : 0)
+  low.frequency.setTargetAtTime(pitch, t, 0.05)
+  high.frequency.setTargetAtTime(pitch * 2.01, t, 0.05)
+  tone.frequency.setTargetAtTime(260 + k * 900 + (s?.boosting ? 700 : 0), t, 0.08)
+  out.gain.setTargetAtTime(s ? 0.045 + k * 0.05 : 0, t, 0.08)
+  skid.gain.setTargetAtTime(s?.drifting && !s.air ? 0.09 : 0, t, 0.05)
+}
+/** Landing or hitting something; `strength` runs from 0 to 1. */
+export function thud(strength: number): void {
+  const g = audible()
+  if (!g) return
+  const at = g.ctx.currentTime, k = Math.min(1, strength)
+  burst(g, g.near, at, g.brown, 'lowpass', 240, 0.004, 0.22, 0.9 * k)
+  tone(g, g.near, at, [120, 42], 0.2, 0.32 * k)
+}
+export function honk(): void {
+  const g = audible()
+  if (!g) return
+  const at = g.ctx.currentTime
+  for (const [d, n] of [[0, 0.09], [0.13, 0.26]]) for (const p of [440, 554]) tone(g, g.near, at + d, [p, p], n, 0.07, 'square')
+}
+
 const GESTURES = ['pointerdown', 'pointerup', 'keydown'] as const
 let users = 0
 let detach: (() => void) | null = null
@@ -345,6 +395,7 @@ function attach(): () => void {
       stop()
       void graph?.ctx.close().catch(() => {})
       graph = null
+      engine = null
       nextUpdate = 0
     }
   }

@@ -5,6 +5,9 @@ import { HAIRS, SKINS } from '../data/npcs'
 import { questById } from '../data/quests'
 import { begin, eraseAll } from '../director'
 import { OUTINGS, askedFor, explore } from '../explore'
+import { LAP } from '../data/rides'
+import { lapTime } from '../gigs/rules'
+import { endRun, startLap } from '../gigs/run'
 import { currentStep, isDone, levelFor } from '../rules'
 import { useSave } from '../save'
 import { show } from '../session'
@@ -45,8 +48,8 @@ export function Look() {
 export function Controls() {
   const touch = usePlayerState((s) => s.touch)
   const rows = touch
-    ? [['Left thumb', 'Walk'], ['Drag the view', 'Look around'], ['Red button', 'Talk or use'], ['Double arrow', 'Run'], ['Arrow off a line', 'Jump'], ['Eye', 'Change the camera']]
-    : [['W A S D', 'Walk'], ['Mouse', 'Look around'], ['E', 'Talk or use'], ['Shift', 'Run'], ['Space', 'Jump'], ['V', 'Change the camera'], ['C', 'Sit down'], ['B', 'Get off the bicycle'], ['X', 'Explore'], ['M', 'Map'], ['J', 'Journal'], ['O', 'Options']]
+    ? [['Left thumb', 'Walk'], ['Drag the view', 'Look around'], ['Red button', 'Talk or use'], ['Double arrow', 'Run'], ['Arrow off a line', 'Jump'], ['Eye', 'Change the camera'], ['On a scooter', 'Hold Boost or Drift']]
+    : [['W A S D', 'Walk'], ['Mouse', 'Look around'], ['E', 'Talk or use'], ['Shift', 'Run'], ['Space', 'Jump'], ['V', 'Change the camera'], ['C', 'Sit down'], ['B', 'Get off'], ['On a scooter', 'Shift boost, Space drift, H horn'], ['X', 'Explore'], ['M', 'Map'], ['J', 'Journal'], ['O', 'Options']]
   return <dl className="ru-controls">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 }
 
@@ -56,7 +59,7 @@ const reveal = (e: { currentTarget: HTMLDetailsElement }) => { if (e.currentTarg
 /** A piece of the front facade: brick frames around cream stone, jali and teal glass, with the ways in as its bays. */
 export function Start() {
   const started = useSave((s) => s.started), progress = useGame((s) => s.questStep), xp = useGame((s) => s.xp), [erase, setErase] = useState(false)
-  const story = questById('story')!, step = currentStep(story, progress), done = isDone(story, progress), level = levelFor(xp), asked = askedFor(location.search)
+  const story = questById('story')!, step = currentStep(story, progress), done = isDone(story, progress), level = levelFor(xp), asked = askedFor(location.search), best = useSave((s) => s.gigBest.lap)
   return (
     <main className="ru-start">
       <div className="ru-facade">
@@ -70,12 +73,15 @@ export function Start() {
             <strong>{asked.name}</strong><span>{asked.line}</span><Icon name="next" />
           </button>
         )}
+        <button type="button" className="ru-way ru-way-main" onClick={() => { begin('roam', !started); startLap() }}>
+          <strong>Ride</strong><span>{best ? `${LAP.title}. Your best is ${lapTime(best)}` : 'Grab a scooter. Rings, ramps, samosas'}</span><Icon name="next" />
+        </button>
         {started && (
-          <button type="button" className={`ru-way ${asked ? '' : 'ru-way-main'}`} onClick={() => begin(step ? 'story' : 'roam', false)}>
+          <button type="button" className="ru-way" onClick={() => begin(step ? 'story' : 'roam', false)}>
             <strong>Continue</strong><span>{step ? step.text : `Level ${level.number}, ${level.name}`}</span><Icon name="next" />
           </button>
         )}
-        <button type="button" className={`ru-way ${started || asked ? '' : 'ru-way-main'}`} onClick={() => begin('story', !started)} disabled={done}>
+        <button type="button" className="ru-way" onClick={() => begin('story', !started)} disabled={done}>
           <strong>Story</strong><span>{done ? 'Finished. Side quests are in the journal' : 'Your first day, gate to neem tree'}</span><Icon name="next" />
         </button>
         <button type="button" className="ru-way" onClick={() => { begin('roam', !started); show('explore') }}><strong>Explore</strong><span>{OUTINGS.length} things to try, one press away</span><Icon name="next" /></button>
@@ -87,7 +93,7 @@ export function Start() {
           <p>Unofficial student project, not run or approved by Rishihood University. Progress stays on this device.</p>
           <p>Made by <a href="https://github.com/sshivanshg" target="_blank" rel="noreferrer">sshivanshg on GitHub</a></p>
           {started && (erase
-            ? <p className="ru-erase" role="alert">Erase all progress on this device? <button type="button" onClick={() => { eraseAll(); setErase(false) }}>Yes, start new</button> <button type="button" onClick={() => setErase(false)}>Keep it</button></p>
+            ? <p className="ru-erase" role="alert">Erase all progress on this device? <button type="button" onClick={() => { eraseAll(); endRun(); setErase(false) }}>Yes, start new</button> <button type="button" onClick={() => setErase(false)}>Keep it</button></p>
             : <button type="button" className="ru-link" onClick={() => setErase(true)}>New game</button>)}
         </footer>
       </div>

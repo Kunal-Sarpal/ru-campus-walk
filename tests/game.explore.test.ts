@@ -5,6 +5,7 @@ import { badgeById } from '../src/game/data/badges'
 import { COLLECTIBLES } from '../src/game/data/collectibles'
 import { TRAVEL } from '../src/game/data/places'
 import { OUTINGS, askedFor, explore, linkTo, surprise } from '../src/game/explore'
+import { endRun, useRun } from '../src/game/gigs/run'
 import { useSave } from '../src/game/save'
 import { useSession } from '../src/game/session'
 import { BICYCLES } from '../src/world/site/planting'
@@ -14,6 +15,7 @@ vi.useFakeTimers()
 const PICTURES = import.meta.glob('../src/game/ui/explore/*.jpg'), SCREENS = import.meta.glob<string>('../src/game/ui/*.tsx', { query: '?raw', eager: true, import: 'default' })
 const put = () => commands.teleport!
 beforeEach(() => {
+  endRun()
   useGame.getState().reset()
   useSave.getState().wipe()
   useSession.setState({ panel: 'explore', talk: null, mini: null, card: null, toasts: [], tour: null })
@@ -51,7 +53,9 @@ describe('Explore', () => {
       explore(o.id)
       expect(commands.teleport, o.id).not.toBeNull()
       expect(useSession.getState().panel, o.id).toBeNull()
-      expect(useSession.getState().card?.text, o.id).toBeTruthy()
+      // A lap starts at once, with its own sign in place of the arrival card.
+      if (o.lap) expect(useRun.getState().phase, o.id).toBe('on')
+      else expect(useSession.getState().card?.text, o.id).toBeTruthy()
       expect(PICTURES, o.id).toHaveProperty([`../src/game/ui/explore/${o.id}.jpg`])
     }
     expect(useSave.getState().outings).toHaveLength(OUTINGS.length)

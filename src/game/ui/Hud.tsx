@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { playerPose, usePlayerState } from '../../player'
+import { kindOf, playerPose, usePlayerState } from '../../player'
 import { useGame } from '../../state/store'
 import { questById } from '../data/quests'
 import { currentStep, distanceText, levelFor } from '../rules'
 import { useSave } from '../save'
+import { LAP } from '../data/rides'
+import { endRun, useRun } from '../gigs/run'
+import { Purse } from './Ride'
 import { guide, show, useSession } from '../session'
 import { MiniMap } from './MiniMap'
 import { whereAt } from './mapArt'
@@ -29,6 +32,14 @@ function Sign() {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [])
+
+  const lap = useRun((s) => (s.phase === 'on' ? s.gate : -1))
+  if (lap >= 0) return (
+    <button type="button" className="ru-sign" onClick={endRun} aria-label={`${LAP.title}, ring ${lap + 1} of ${LAP.gates.length}. Stop the lap.`}>
+      <span className="ru-sign-arrow"><span ref={arrow}><Icon name="arrow" /></span><span ref={far} className="ru-sign-far" /></span>
+      <span className="ru-sign-text" key="lap"><small>{LAP.title}</small><strong>Ride through the next ring</strong><em>Press here to stop</em></span>
+    </button>
+  )
 
   const due = cooling !== null ? (cooling > 0 ? `Hot for ${cooling} s` : 'Gone cold. Deliver it anyway') : ''
   return (
@@ -63,8 +74,8 @@ function Place() {
 }
 
 function Prompt() {
-  const prompt = usePlayerState((s) => s.prompt), touch = usePlayerState((s) => s.touch), sitting = usePlayerState((s) => s.sitting), riding = usePlayerState((s) => s.riding !== null)
-  const text = prompt?.label ?? (sitting ? (touch ? 'Sitting' : 'Move to stand up') : riding && !touch ? 'Get off the bicycle' : null)
+  const prompt = usePlayerState((s) => s.prompt), touch = usePlayerState((s) => s.touch), sitting = usePlayerState((s) => s.sitting), ride = usePlayerState((s) => s.riding), riding = ride !== null
+  const text = prompt?.label ?? (sitting ? (touch ? 'Sitting' : 'Move to stand up') : riding && kindOf(ride) === 'bicycle' && !touch ? 'Get off the bicycle' : null)
   if (!text) return null
   return <p className="ru-prompt" data-touch={touch || undefined}>{!touch && (prompt || riding) && <kbd>{prompt ? 'E' : 'B'}</kbd>}{text}</p>
 }
@@ -92,6 +103,7 @@ export function Hud() {
           <button type="button" className="ru-key" onClick={() => show('journal')} aria-label={`Journal. Level ${level.number}, ${level.name}`} style={{ '--p': level.progress } as React.CSSProperties}><Icon name="journal" /><b>{level.number}</b></button>
           <button type="button" className="ru-key" onClick={() => show('options')} aria-label="Options"><Icon name="options" /></button>
         </div>
+        <Purse />
       </div>
       <Prompt />
     </div>

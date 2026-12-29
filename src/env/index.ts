@@ -4,7 +4,7 @@ export { QUALITY, type QualityTier } from './quality'
 export {
   env, envFocus, indoor, nightFactor, type Signal, useEnv, wetDarkening, wetness,
 } from './envState'
-export { type Chime, footstep, type Surface, uiChime } from './audio'
+export { type Chime, engineSound, footstep, honk, thud, type Surface, uiChime } from './audio'
 export {
   CHANGEOVER, crowdDensity, hoursLeft, mealAt, nextPeriod, type Period, periodAt, type PeriodId, type PlaceKind,
   SCHEDULE, SCHEDULE_CONFIDENCE, SCHEDULE_NOTE,

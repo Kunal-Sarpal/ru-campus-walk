@@ -24,12 +24,14 @@ export interface CameraRig {
   eyeY: number
   /** Seconds since the player last moved the view. */
   idle: number
+  /** Extra metres behind the player, for speed. */
+  pull: number
   fresh: boolean
 }
 
 export const createCameraRig = (): CameraRig => ({
   yaw: 0, pitch: START_PITCH.third, viewYaw: 0, viewPitch: START_PITCH.third,
-  distance: ZOOM.start, zoom: ZOOM.start, eyeY: 0, idle: 0, fresh: true,
+  distance: ZOOM.start, zoom: ZOOM.start, eyeY: 0, idle: 0, pull: 0, fresh: true,
 })
 
 /** Points the camera along a heading with no smoothing, after a teleport. */
@@ -74,7 +76,7 @@ export function placeCamera(
   origin.y = rig.eyeY
   origin.z = feet.z
 
-  const target = view === 'first' ? 0 : rig.zoom
+  const target = view === 'first' ? 0 : rig.zoom + rig.pull
   let distance = rig.fresh || (calm && view === 'first') ? target : damp(rig.distance, target, view === 'first' ? 12 : 6, dt)
   if (distance < 0.03) distance = 0
   if (distance > 0) {

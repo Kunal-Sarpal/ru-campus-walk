@@ -23,6 +23,12 @@ const GRACE = 0.12
 /** Longest wait for a floor to load under a teleport target. */
 const HOLD_SECONDS = 6
 
+/** Extra rules for a powered ride: it leaves the top of a ramp instead of sticking to the ground, and walls cost speed. */
+export interface RideRules { gravity: number; launch: number }
+export const RIDE: RideRules = { gravity: 14, launch: 1.35 }
+/** A kerb lifts the wheels for a step or two; a ramp does it for longer. Steps, and metres a second upward. */
+const RAMP_STEPS = 5, RAMP_CLIMB = 1.2, MAX_LAUNCH = 9
+
 export interface Motor {
   body: RigidBody
   collider: Collider
@@ -44,6 +50,14 @@ export interface Motor {
   heldSteps: number
   /** Physics steps since the last teleport. */
   steps: number
+  /** Only kept while riding with `RideRules`: upward speed on the ground, and for how many steps it has lasted. */
+  climb: number
+  climbSteps: number
+  /** Seconds in the air, on the step that ends a flight; otherwise 0. */
+  landed: number
+  lastAir: number
+  /** Speed lost to a wall on this step. */
+  bumped: number
 }
 
 export function createMotor(rapier: Rapier, world: World, body: RigidBody, collider: Collider): Motor {
@@ -62,6 +76,7 @@ export function createMotor(rapier: Rapier, world: World, body: RigidBody, colli
     flags: { solid: EXCLUDE_SENSORS, still: EXCLUDE_SENSORS | EXCLUDE_DYNAMIC },
     move: { x: 0, y: 0, z: 0 },
     vx: 0, vz: 0, vy: 0, grounded: false, airTime: 0, jumpWait: 0, speed: 0, hold: 0, heldSteps: 0, steps: 0,
+    climb: 0, climbSteps: 0, landed: 0, lastAir: 0, bumped: 0,
   }
 }
 
@@ -78,7 +93,7 @@ function place(m: Motor, x: number, feetY: number, z: number) {
 /** Puts the player's feet at a point and waits there for floor. */
 export function teleportMotor(m: Motor, [x, y, z]: P3) {
   place(m, x, y, z)
-  m.vx = m.vz = m.vy = m.speed = m.airTime = m.jumpWait = m.heldSteps = m.steps = 0
+  m.vx = m.vz = m.vy = m.speed = m.airTime = m.jumpWait = m.heldSteps = m.steps = m.climb = m.climbSteps = m.landed = m.bumped = 0
   m.grounded = false
   m.hold = HOLD_SECONDS
 }
@@ -99,6 +114,26 @@ const isFree = (m: Motor, x: number, feetY: number, z: number) => {
   return m.world.intersectionWithShape(
     probe, UPRIGHT, m.collider.shape as Capsule, m.flags.still, undefined, m.collider,
   ) === null
+}
+
+/** Height of the floor under a point, or null. */
+const floorAt = (m: Motor, x: number, feetY: number, z: number) => {
+  m.ray.origin.x = x
+  m.ray.origin.y = feetY + 0.5
+  m.ray.origin.z = z
+  const hit = m.world.castRay(m.ray, 0.8, true, m.flags.still, undefined, m.collider)
+  return hit && feetY + 0.5 - hit.timeOfImpact
+}
+const LEVEL = 0.004
+/**
+ * Now and then the sweep reports a slope on level ground, which costs a fast ride speed and makes it hop. When the floor ahead is as high as the floor
+ * here and there is room to stand on it, nothing real was in the way. Returns how far to go up or down, or null when the sweep should be believed.
+ */
+function levelRoll(m: Motor, dx: number, dz: number): number | null {
+  const at = m.body.translation(), feet = at.y - CENTRE, here = floorAt(m, at.x, feet, at.z)
+  if (here === null || Math.abs(here - feet) > 0.06) return null
+  const there = floorAt(m, at.x + dx, feet, at.z + dz)
+  return there !== null && Math.abs(there - here) < LEVEL && isFree(m, at.x + dx, there, at.z + dz) ? there - feet : null
 }
 
 /** Moves the player out of anything solid: a little up, then around, then further up. */
@@ -128,7 +163,8 @@ export function restMotor(m: Motor) {
 }
 
 /** Advances one fixed physics step toward a wanted horizontal velocity in m/s. */
-export function stepMotor(m: Motor, wantX: number, wantZ: number, jump: boolean, grip: number, dt: number) {
+export function stepMotor(m: Motor, wantX: number, wantZ: number, jump: boolean, grip: number, dt: number, ride?: RideRules) {
+  m.landed = m.bumped = 0
   if (m.hold > 0) {
     const at = m.body.translation()
     if (!isFloorLoaded(at.x, at.y, at.z)) {
@@ -160,7 +196,7 @@ export function stepMotor(m: Motor, wantX: number, wantZ: number, jump: boolean,
   } else if (m.grounded && m.vy <= 0) {
     m.vy = -1
   } else {
-    m.vy = Math.max(m.vy - GRAVITY * dt, -MAX_FALL)
+    m.vy = Math.max(m.vy - (ride ? ride.gravity : GRAVITY) * dt, -MAX_FALL)
   }
 
   m.move.x = m.vx * dt
@@ -168,16 +204,49 @@ export function stepMotor(m: Motor, wantX: number, wantZ: number, jump: boolean,
   m.move.z = m.vz * dt
   const wantedY = m.move.y
   m.controller.computeColliderMovement(m.collider, m.move, m.flags.solid)
-  const moved = m.controller.computedMovement()
+  let moved = m.controller.computedMovement()
+  const wasGrounded = m.grounded, flown = m.airTime
   m.grounded = m.controller.computedGrounded() && m.vy <= 0
+  if (ride && wasGrounded && m.vy <= 0 && (moved.y > 0.004 || Math.hypot(moved.x - m.move.x, moved.z - m.move.z) > 0.004)) {
+    const y = levelRoll(m, m.move.x, m.move.z)
+    if (y !== null) {
+      moved = { x: m.move.x, y, z: m.move.z }
+      m.grounded = true
+    }
+  }
   m.airTime = m.grounded ? 0 : m.airTime + dt
   // A bumped ceiling ends the rise instead of leaving the player pinned to it.
   if (m.vy > 0 && moved.y < wantedY * 0.5) m.vy = 0
+  let rise = moved.y
+  if (ride) {
+    // The end of a ramp: either the ground is gone, or snapping to it has just pulled the wheels down off the lip.
+    const lip = wasGrounded && m.climbSteps >= RAMP_STEPS && m.climb > RAMP_CLIMB && (!m.grounded || moved.y / dt < -0.3)
+    if (lip) {
+      m.vy = Math.min(m.climb * ride.launch, MAX_LAUNCH)
+      m.climb = m.climbSteps = 0
+      if (m.grounded) {
+        m.grounded = false
+        m.airTime = dt
+        rise = 0
+      }
+    } else if (m.grounded) {
+      const rate = moved.y / dt
+      m.climbSteps = rate > 0.6 ? m.climbSteps + 1 : 0
+      m.climb = m.climbSteps ? damp(m.climb, rate, 30, dt) : 0
+      if (!wasGrounded) m.landed = m.lastAir = flown
+    } else m.climb = m.climbSteps = 0
+    const wanted = Math.hypot(m.vx, m.vz), lost = wanted - Math.hypot(moved.x, moved.z) / dt
+    if (lost > Math.max(1, wanted * 0.15)) {
+      m.bumped = lost
+      m.vx = moved.x / dt
+      m.vz = moved.z / dt
+    }
+  }
   m.speed = damp(m.speed, Math.hypot(moved.x, moved.z) / dt, 18, dt)
 
   const at = m.body.translation()
   m.move.x = at.x + moved.x
-  m.move.y = at.y + moved.y
+  m.move.y = at.y + rise
   m.move.z = at.z + moved.z
   if (!isFloorLoaded(m.move.x, m.move.y, m.move.z)) {
     if (!isFloorLoaded(at.x, at.y, at.z)) {

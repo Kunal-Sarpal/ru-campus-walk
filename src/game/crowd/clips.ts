@@ -104,6 +104,29 @@ export const CLIPS: Record<Clip, ClipDef> = {
       b[B.foreL].rotation.x = 1.05
     },
   },
+  /** Once through, by the jump's own clock: arms up and knees in, then a landing. */
+  leap: {
+    pose: 'jump', frames: 14, seconds: 0.6, shape: (b, t) => {
+      const up = Math.sin(Math.min(1, t * 1.15) * Math.PI)
+      for (const [arm, fore, side] of [[B.armL, B.foreL, -1], [B.armR, B.foreR, 1]] as const) {
+        b[arm].rotation.set(0.4 + 1.5 * up, 0, side * (0.3 + 0.9 * up))
+        b[fore].rotation.x = 0.4 + 0.5 * up
+      }
+      b[B.chest].rotation.x = 0.18 * up
+      b[B.head].rotation.x = 0.1 * up
+    },
+  },
+  /** A fist after the scooter. */
+  shake: {
+    pose: 'idle', frames: 20, seconds: 1.3, shape: (b, t) => {
+      b[B.armR].rotation.set(1.75 + 0.2 * wave(t, 3), 0, 0.2)
+      b[B.foreR].rotation.x = 1.15 + 0.3 * wave(t, 3, 0.2)
+      b[B.armL].rotation.set(0.25, 0, -0.45)
+      b[B.foreL].rotation.x = 1.5
+      b[B.head].rotation.set(0.05, 0.08 * wave(t, 2), 0)
+      b[B.chest].rotation.x = -0.06
+    },
+  },
   sit: { pose: 'sit', frames: 10, seconds: 4.4, shape: (b, t) => { b[B.head].rotation.y += wave(t) * 0.3; b[B.head].rotation.x += 0.04 * wave(t, 2) } },
   eat: {
     pose: 'sit', frames: 24, seconds: 3.8, shape: (b, t) => {

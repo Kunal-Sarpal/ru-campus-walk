@@ -89,13 +89,18 @@ export interface GameSave {
   fest: boolean
   /** Explore cards that have been tried. */
   outings: string[]
+  /** Pocket money from rides. */
+  rupees: number
+  /** Best lap times in seconds. */
+  gigBest: Record<string, number>
   /** null follows the device. */
   calm: boolean | null
   hints: boolean
 }
+export const MAX_RUPEES = 99_999
 export const FRESH: GameSave = {
   started: false, following: null, clan: null, clanPoints: 0, hostel: 'r1', metres: 0, tokens: [], best: {}, clock: 0, laundryAt: null, saplings: [], lastMeal: '', meals: 0, order: null,
-  pace: 0.5, season: 'spring', fest: false, outings: [], calm: null, hints: true,
+  pace: 0.5, season: 'spring', fest: false, outings: [], rupees: 0, gigBest: {}, calm: null, hints: true,
 }
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -104,6 +109,7 @@ const FITS: { [K in keyof GameSave]: (v: unknown) => boolean } = {
   started: (v) => typeof v === 'boolean', fest: (v) => typeof v === 'boolean', hints: (v) => typeof v === 'boolean', following: (v) => v === null || typeof v === 'string',
   clan: (v) => v === null || ['chola', 'maratha', 'vijaya', 'rajputana'].includes(v as string), hostel: (v) => ['r1', 'new', 'old'].includes(v as string),
   clanPoints: (v) => num(v) && v >= 0, metres: (v) => num(v) && v >= 0, clock: (v) => num(v) && v >= 0, meals: (v) => num(v) && v >= 0, laundryAt: (v) => v === null || num(v),
+  rupees: (v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= MAX_RUPEES, gigBest: (v) => isRecord(v) && Object.values(v).every((n) => num(n) && n > 0),
   tokens: strings, outings: strings, lastMeal: (v) => typeof v === 'string', best: (v) => isRecord(v) && Object.values(v).every(num),
   saplings: (v) => Array.isArray(v) && v.every((s) => isRecord(s) && num(s.slot) && num(s.at)), order: (v) => v === null || (isRecord(v) && Object.values(v).every(num)),
   pace: (v) => (PACES as readonly unknown[]).includes(v), season: (v) => (SEASONS as readonly unknown[]).includes(v), calm: (v) => v === null || typeof v === 'boolean',

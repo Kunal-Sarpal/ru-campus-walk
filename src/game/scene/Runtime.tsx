@@ -9,6 +9,7 @@ import { HOSTELS, leadTo, unsure } from '../data/places'
 import { QUESTS, questById } from '../data/quests'
 import { roomById } from '../../world/rooms'
 import { addMetres, applySeason, award, checkLanding, emit, placeLaundry, sawPlace, settle, targetOf, use } from '../director'
+import { gigTarget, useRun } from '../gigs/run'
 import { currentStep, stepLength } from '../rules'
 import { useSave } from '../save'
 import { guide, show, useSession } from '../session'
@@ -76,7 +77,7 @@ export function Runtime() {
     const pace = busy ? 0 : save.pace
     if (game.timeSpeed !== pace) game.set({ timeSpeed: pace })
 
-    const target = step ? targetOf(step) : null
+    const target = gigTarget() ?? (step ? targetOf(step) : null)
     guide.active = target !== null && session.panel !== 'start' && session.tour === null
     if (target) {
       const lead = leadTo(target, x, y, z)
@@ -102,6 +103,8 @@ export function Runtime() {
     if (r.slow < 1.6) return
     r.slow = 0
     flush()
+    // Nothing pops up over a race.
+    if (useRun.getState().phase === 'on') return
     if (y < 2) for (const p of PLACES) if (Math.hypot(p.spawn[0] - x, p.spawn[2] - z) < 11) { sawPlace(p.id, p.name, 10, unsure(p)); break }
     for (const room of ROOMS) if (x > room.x0 && x < room.x1 && z > room.z0 && z < room.z1 && Math.abs(room.spawn[1] - y) < 1.2) { sawPlace(`room:${room.id}`, room.name, 5, unsure(room)); break }
     if (env.hour >= 2 && env.hour < 3 && y < 2) award('night-owl')

@@ -1,6 +1,6 @@
 import { clamp, twoBoneReach } from './logic'
 
-export type AvatarPose = 'idle' | 'walk' | 'run' | 'sit' | 'sitGround' | 'ride' | 'jump'
+export type AvatarPose = 'idle' | 'walk' | 'run' | 'sit' | 'sitGround' | 'ride' | 'scoot' | 'jump'
 
 /** Body measurements in metres, feet at y = 0. */
 export const BODY = {
@@ -16,6 +16,14 @@ export const BIKE = {
   crank: { y: 0.29, z: 0.06, r: 0.165 },
   saddle: { y: 0.82, z: 0.27 },
   grip: { x: 0.23, y: 1.02, z: -0.3 },
+}
+
+/** The same for a scooter: feet on the board, hands on the bars. */
+export const SCOOT = {
+  wheel: { r: 0.23, rearZ: 0.56, frontZ: -0.66 },
+  seat: { y: 0.76, z: 0.2 },
+  board: { y: 0.26, z: -0.16 },
+  grip: { x: 0.25, y: 1, z: -0.28 },
 }
 
 /** Joint indices in a pose. Angles are radians; positive swings a limb forward or leans the torso back. */
@@ -76,11 +84,33 @@ function pedal(angle: number) {
   return twoBoneReach(reach, footForward + saddle.z, saddle.y + 0.07 - footY, BODY.thigh, BODY.shin, true)
 }
 
+function scoot(o: Joints) {
+  const { seat, board, grip } = SCOOT, lean = 0.2, hip = seat.y + 0.07
+  o[J.hipY] = hip - BODY.hip
+  o[J.hipZ] = seat.z
+  o[J.chestPitch] = -lean
+  o[J.headPitch] = lean * 0.8
+  const leg = twoBoneReach(reach, seat.z - board.z, hip - board.y - 0.06, BODY.thigh, BODY.shin, true)
+  o[J.thighL] = o[J.thighR] = leg.upper
+  o[J.kneeL] = o[J.kneeR] = leg.bend
+  const fromChest = BODY.shoulder - BODY.chest
+  const arm = twoBoneReach(
+    reach, seat.z - Math.sin(lean) * fromChest - grip.z, hip + BODY.chest - BODY.hip + Math.cos(lean) * fromChest - grip.y - 0.03, BODY.upperArm, BODY.foreArm, false,
+  )
+  o[J.armL] = o[J.armR] = arm.upper + lean
+  o[J.elbowL] = o[J.elbowR] = arm.bend
+  o[J.armOut] = 0.12
+}
+
 /** Writes the joint angles for a pose. `phase` is the gait cycle, `time` drives breathing, `calm` removes sway. */
 export function solvePose(o: Joints, pose: AvatarPose, phase: number, speed: number, time: number, calm: boolean) {
   o.fill(0)
   if (pose === 'walk' || pose === 'run') {
     gait(o, phase, speed, calm)
+    return o
+  }
+  if (pose === 'scoot') {
+    scoot(o)
     return o
   }
   const breath = calm ? 0 : Math.sin(time * 1.7)

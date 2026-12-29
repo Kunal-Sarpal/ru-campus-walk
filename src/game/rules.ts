@@ -50,11 +50,9 @@ const wrap = (h: number) => ((h % 24) + 24) % 24
 /** Hours of game time from one clock reading to the next, never backwards. */
 export const hoursOn = (from: number, to: number) => wrap(to - from)
 /** Late once the hour is past the limit, within half a day of it. Early morning after a 2 pm class still counts as "before". */
-export const isLate = (before: number | undefined, hour: number) => before !== undefined && wrap(hour - before) < 9
-export const clockText = (hour: number) => {
-  const minutes = Math.floor(wrap(hour) * 60 + 0.001), h = Math.floor(minutes / 60) % 24, m = minutes % 60
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`
-}
+/** The light outside, in a word. */
+export const lightAt = (hour: number) =>
+  hour < 4.5 ? 'Deep night' : hour < 6.5 ? 'Before sunrise' : hour < 11 ? 'Morning' : hour < 15 ? 'Midday' : hour < 17 ? 'Afternoon' : hour < 18.7 ? 'Golden hour' : 'Night'
 export const distanceText = (metres: number) => (metres < 1000 ? `${Math.round(metres)} m` : `${(metres / 1000).toFixed(metres < 10_000 ? 2 : 1)} km`)
 
 // ---------------------------------------------------------------- the game's own save
@@ -84,20 +82,20 @@ export interface GameSave {
   /** The last meal eaten, so one meal pays once. */
   lastMeal: string
   meals: number
-  /** Timed steps that ran out. */
-  late: string[]
   order: Order | null
   pace: number
   season: SeasonId
   /** Whether Damru Fest is set up on the grounds. */
   fest: boolean
+  /** Explore cards that have been tried. */
+  outings: string[]
   /** null follows the device. */
   calm: boolean | null
   hints: boolean
 }
 export const FRESH: GameSave = {
-  started: false, following: null, clan: null, clanPoints: 0, hostel: 'r1', metres: 0, tokens: [], best: {}, clock: 0, laundryAt: null, saplings: [], lastMeal: '', meals: 0, late: [], order: null,
-  pace: 0.5, season: 'spring', fest: false, calm: null, hints: true,
+  started: false, following: null, clan: null, clanPoints: 0, hostel: 'r1', metres: 0, tokens: [], best: {}, clock: 0, laundryAt: null, saplings: [], lastMeal: '', meals: 0, order: null,
+  pace: 0.5, season: 'spring', fest: false, outings: [], calm: null, hints: true,
 }
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -106,7 +104,7 @@ const FITS: { [K in keyof GameSave]: (v: unknown) => boolean } = {
   started: (v) => typeof v === 'boolean', fest: (v) => typeof v === 'boolean', hints: (v) => typeof v === 'boolean', following: (v) => v === null || typeof v === 'string',
   clan: (v) => v === null || ['chola', 'maratha', 'vijaya', 'rajputana'].includes(v as string), hostel: (v) => ['r1', 'new', 'old'].includes(v as string),
   clanPoints: (v) => num(v) && v >= 0, metres: (v) => num(v) && v >= 0, clock: (v) => num(v) && v >= 0, meals: (v) => num(v) && v >= 0, laundryAt: (v) => v === null || num(v),
-  tokens: strings, late: strings, lastMeal: (v) => typeof v === 'string', best: (v) => isRecord(v) && Object.values(v).every(num),
+  tokens: strings, outings: strings, lastMeal: (v) => typeof v === 'string', best: (v) => isRecord(v) && Object.values(v).every(num),
   saplings: (v) => Array.isArray(v) && v.every((s) => isRecord(s) && num(s.slot) && num(s.at)), order: (v) => v === null || (isRecord(v) && Object.values(v).every(num)),
   pace: (v) => (PACES as readonly unknown[]).includes(v), season: (v) => (SEASONS as readonly unknown[]).includes(v), calm: (v) => v === null || typeof v === 'boolean',
 }

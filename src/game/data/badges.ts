@@ -2,9 +2,9 @@ export interface Badge { id: string; name: string; how: string; glyph: Glyph }
 export type Glyph = 'gate' | 'clan' | 'shoe' | 'sun' | 'shirt' | 'leaf' | 'token' | 'fall' | 'cup' | 'damru' | 'jali' | 'ball' | 'bat' | 'book' | 'map' | 'moon' | 'clock' | 'star'
 export const BADGES: readonly Badge[] = [
   { id: 'first-day', name: 'Day one, done', how: 'Finish the story', glyph: 'gate' },
-  { id: 'on-time', name: 'Not Indian Standard Time', how: 'Reach lunch and class on time in the story', glyph: 'clock' },
+  { id: 'on-time', name: 'Back bencher', how: 'Eat lunch and find your first class in the story', glyph: 'clock' },
   { id: 'clan', name: 'Clan material', how: 'Earn 150 clan points', glyph: 'clan' },
-  { id: 'early', name: 'Early bird', how: 'Eat breakfast before it closes', glyph: 'sun' },
+  { id: 'early', name: 'Second helping', how: 'Eat a plate in Nimbu\'s name', glyph: 'sun' },
   { id: 'laundry', name: 'One sock short', how: 'Finish a laundry run', glyph: 'shirt' },
   { id: 'green', name: 'Green thumb', how: 'Plant a Miyawaki sapling', glyph: 'leaf' },
   { id: 'three', name: 'Three good words', how: 'Find Jigyasa, Chikeersha and Ananda', glyph: 'token' },
@@ -20,7 +20,8 @@ export const BADGES: readonly Badge[] = [
   { id: 'walk-42', name: 'Campus marathon', how: 'Walk 42 km', glyph: 'shoe' },
   { id: 'walk-100', name: 'The hundred', how: 'Walk 100 km', glyph: 'star' },
   { id: 'explorer', name: 'Knows a shortcut', how: 'Visit every outdoor place on the map', glyph: 'map' },
+  { id: 'outings', name: 'Main character', how: 'Try everything in Explore', glyph: 'star' },
   { id: 'collector', name: 'Kulhad collector', how: 'Find every kulhad and jali tile', glyph: 'cup' },
-  { id: 'night-owl', name: 'Night owl', how: 'Be out on campus at 2 am', glyph: 'moon' },
+  { id: 'night-owl', name: 'Night owl', how: 'Be out on campus in the middle of the night', glyph: 'moon' },
 ]
 export const badgeById = (id: string) => BADGES.find((b) => b.id === id)

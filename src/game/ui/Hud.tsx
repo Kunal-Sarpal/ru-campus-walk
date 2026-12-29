@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { env, periodAt } from '../../env'
 import { playerPose, usePlayerState } from '../../player'
 import { useGame } from '../../state/store'
 import { questById } from '../data/quests'
-import { clockText, currentStep, distanceText, isLate, levelFor } from '../rules'
+import { currentStep, distanceText, levelFor } from '../rules'
 import { useSave } from '../save'
 import { guide, show, useSession } from '../session'
 import { MiniMap } from './MiniMap'
@@ -15,7 +14,6 @@ function Sign() {
   const following = useSave((s) => s.following), progress = useGame((s) => s.questStep), leadNote = useSession((s) => s.leadNote), cooling = useSession((s) => s.cooling)
   const arrow = useRef<HTMLSpanElement>(null), far = useRef<HTMLSpanElement>(null)
   const quest = following ? questById(following) : undefined, step = quest ? currentStep(quest, progress) : null
-  const late = useSave((s) => step !== null && s.late.includes(step.id))
   const points = useSave((s) => (step?.on === 'have:clanPoints' ? `${Math.min(s.clanPoints, step.need!)} of ${step.need}` : step?.on === 'have:metres' ? `${distanceText(s.metres)} of 100 km`
     : step?.on === 'have:tokens' ? `${s.tokens.length} of 3` : step?.on === 'have:laundryHours' && s.laundryAt !== null ? `${Math.min(3, s.clock - s.laundryAt).toFixed(1)} of 3 hours` : ''))
   useEffect(() => {
@@ -32,34 +30,34 @@ function Sign() {
     return () => cancelAnimationFrame(raf)
   }, [])
 
-  const due = step?.before !== undefined ? (late || isLate(step.before, useGame.getState().hour) ? 'Late, but go anyway' : `By ${clockText(step.before)}`) : cooling !== null ? (cooling > 0 ? `Hot for ${cooling} s` : 'Gone cold. Deliver it anyway') : ''
+  const due = cooling !== null ? (cooling > 0 ? `Hot for ${cooling} s` : 'Gone cold. Deliver it anyway') : ''
   return (
-    <button type="button" className="ru-sign" data-idle={!step || undefined} onClick={() => show('journal')} aria-label={step ? `Current goal: ${step.text}. ${leadNote} ${due} Open the journal.` : 'No goal picked. Open the journal.'}>
+    <button type="button" className="ru-sign" data-idle={!step || undefined} onClick={() => show(step ? 'journal' : 'explore')} aria-label={step ? `Current goal: ${step.text}. ${leadNote} ${due} Open the journal.` : 'No goal picked. Open Explore.'}>
       <span className="ru-sign-arrow" data-off={!step?.spot || undefined}><span ref={arrow}><Icon name={step?.spot ? 'arrow' : 'walk'} /></span><span ref={far} className="ru-sign-far" /></span>
       <span className="ru-sign-text" key={step?.id ?? 'none'}>
         <small>{quest && step ? quest.title : 'Free roam'}</small>
-        <strong>{step ? step.text : 'Wander, or pick something to do'}</strong>
+        <strong>{step ? step.text : 'Wander, or see what there is to do'}</strong>
         {(leadNote || due || points) && <em>{[leadNote, points, due].filter(Boolean).join(' · ')}</em>}
       </span>
     </button>
   )
 }
 
-/** Clock, campus period and the name of the spot, refreshed twice a second. */
+/** The name of the spot, refreshed twice a second, and the way to everywhere else. */
 function Place() {
-  const [now, setNow] = useState({ time: '', period: '', where: '', guess: false })
+  const [now, setNow] = useState({ where: '', guess: false }), touch = usePlayerState((s) => s.touch)
   useEffect(() => {
     const read = () => {
-      const { x, y, z } = playerPose.position, time = clockText(Math.floor(env.hour * 12) / 12), period = periodAt(env.hour).label, { name: where, guess } = whereAt(x, y, z)
-      setNow((n) => (n.time === time && n.period === period && n.where === where ? n : { time, period, where, guess }))
+      const { x, y, z } = playerPose.position, { name: where, guess } = whereAt(x, y, z)
+      setNow((n) => (n.where === where ? n : { where, guess }))
     }
     read()
     const id = setInterval(read, 500)
     return () => clearInterval(id)
   }, [])
   return (
-    <button type="button" className="ru-place" onClick={() => show('options')} aria-label={`${now.time}, ${now.period}, ${now.where}${now.guess ? ', best guess' : ''}. Change time and settings.`}>
-      <b>{now.time}</b> <span>{now.period}</span><i>{now.where}</i>{now.guess && <Guess />}
+    <button type="button" className="ru-place" onClick={() => show('explore')} aria-label={`You are at ${now.where}${now.guess ? ', best guess' : ''}. Open Explore.`}>
+      <b>{now.where}</b>{now.guess && <Guess />}<span>Explore campus{!touch && <kbd>X</kbd>}</span>
     </button>
   )
 }

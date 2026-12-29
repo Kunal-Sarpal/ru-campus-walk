@@ -6,7 +6,7 @@ import { CHAI_MENU, sameOrder, type Order } from '../data/menu'
 import { levelAt } from '../data/places'
 import { playerPose } from '../../player'
 import { emit, skipTo, travel } from '../director'
-import { clockText, levelFor } from '../rules'
+import { levelFor } from '../rules'
 import { useSave } from '../save'
 import { show, toast, useSession } from '../session'
 import { Guess, Icon, Panel } from './parts'
@@ -62,15 +62,15 @@ export function OrderPanel() {
   )
 }
 
-const RESTS = [[7, 'Until breakfast', 'Good morning', 'Sun is up. Breakfast is on.'], [12.6, 'Until lunch', 'Lunch time', 'You wake up hungry.'], [17.5, 'Until evening', 'Evening', 'Everyone is heading outside.'], [20, 'Until after dark', 'Night', 'Lanterns are on under the neem.']] as const
+const RESTS = [[7, 'Until morning', 'Good morning', 'Sun is up. The campus is all yours.'], [12.6, 'Until midday', 'Midday', 'You wake up hungry.'], [17.5, 'Until evening', 'Evening', 'Everyone is heading outside.'], [20, 'Until after dark', 'Night', 'Lanterns are on under the neem.']] as const
 export function RestPanel() {
   const hour = useGame((s) => s.hour)
   return (
     <Panel title="Rest" onClose={() => show(null)} className="ru-rest">
-      <p className="ru-lead">It is {clockText(hour)}. How long do you want to sleep?</p>
+      <p className="ru-lead">How long do you want to sleep?</p>
       <div className="ru-replies">
-        {RESTS.map(([to, label, title, text], i) => <button key={to} type="button" data-first={i === 0 || undefined} onClick={() => { show(null); skipTo(to, title, text) }}>{label}<small>{clockText(to)}</small></button>)}
-        <button type="button" onClick={() => { show(null); skipTo(hour + 1, 'One hour later', 'Power nap done.') }}>One hour<small>{clockText(hour + 1)}</small></button>
+        {RESTS.map(([to, label, title, text], i) => <button key={to} type="button" data-first={i === 0 || undefined} onClick={() => { show(null); skipTo(to, title, text) }}>{label}</button>)}
+        <button type="button" onClick={() => { show(null); skipTo(hour + 1, 'One hour later', 'Power nap done.') }}>One hour</button>
       </div>
     </Panel>
   )
@@ -96,8 +96,7 @@ export function Card({ title, text }: { title: string; text: string }) {
     const arm = setTimeout(() => { addEventListener('pointerdown', end); addEventListener('keydown', end) }, 500)
     return () => { clearTimeout(id); clearTimeout(arm); removeEventListener('pointerdown', end); removeEventListener('keydown', end) }
   }, [title, text])
-  const hour = useGame((s) => s.hour)
-  return <div className="ru-card" role="status"><div><b>{clockText(hour)}</b><h2>{title}</h2><p>{text}</p></div></div>
+  return <div className="ru-card" role="status"><div><h2>{title}</h2><p>{text}</p></div></div>
 }
 export function Toasts() {
   const toasts = useSession((s) => s.toasts)

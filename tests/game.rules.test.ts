@@ -9,11 +9,11 @@ import { CHAI_MENU, ORDERS, orderText, sameOrder } from '../src/game/data/menu'
 import { CROWD_NAMES, NPCS, npcById, type NpcId } from '../src/game/data/npcs'
 import { QUESTS, SIDE_QUESTS, questById } from '../src/game/data/quests'
 import { dialogueFor } from '../src/game/dialogue'
-import { addMetres, checkLanding, checkLate, closeTalk, eat, emit, endMini, joinClan, openMini, replay, startQuest, takeToken, talkTo, targetOf, travel, use } from '../src/game/director'
+import { addMetres, checkLanding, closeTalk, eat, emit, endMini, joinClan, openMini, replay, startQuest, takeToken, talkTo, targetOf, travel, use } from '../src/game/director'
 import { UP, facing, joints, makePanel } from '../src/game/mini/jali'
 import { QUESTIONS, makeQuiz } from '../src/game/mini/quiz'
 import { LINE, LIVES, serve, stepRally, swing } from '../src/game/mini/rally'
-import { FRESH, clockText, currentStep, distanceText, hoursOn, isDone, isLate, levelFor, nextMark, restoreGame, stepLength } from '../src/game/rules'
+import { FRESH, currentStep, distanceText, hoursOn, isDone, levelFor, nextMark, restoreGame, stepLength } from '../src/game/rules'
 import { useSave } from '../src/game/save'
 import { useSession } from '../src/game/session'
 import { HOOP, SHOT, SPOTS, chargeAt, launchSpeed, shotReach, stepBall, type Ball } from '../src/game/scene/ballistics'
@@ -35,12 +35,8 @@ describe('levels, clock and distance', () => {
     expect(levelFor(1e6).to).toBeNull()
     for (let xp = 0; xp < 5000; xp += 37) { const l = levelFor(xp); expect(l.progress).toBeGreaterThanOrEqual(0); expect(l.progress).toBeLessThanOrEqual(1) }
   })
-  test('the clock reads like a clock', () => {
-    expect([0, 9, 12, 13.55, 23.99].map(clockText)).toEqual(['12:00 am', '9:00 am', '12:00 pm', '1:33 pm', '11:59 pm'])
+  test('time only runs forward', () => {
     expect(hoursOn(22, 7)).toBe(9)
-    expect(isLate(14, 13.9)).toBe(false)
-    expect(isLate(14, 14.1)).toBe(true)
-    expect(isLate(undefined, 20)).toBe(false)
   })
   test('only real steps count towards the walk', () => {
     expect(stepLength(0.05, 0, 0.016)).toBeCloseTo(0.05)
@@ -69,7 +65,7 @@ describe('quests', () => {
       expect(steps()[q.id], q.id).toBeDefined()
     }
   })
-  test('the whole first day can be finished, on time', () => {
+  test('the whole first day can be finished', () => {
     startQuest('story')
     expect(useGame.getState().hour).toBeCloseTo(10.25)
     emit('reach:fountain'); emit('reach:forest')
@@ -90,20 +86,15 @@ describe('quests', () => {
     expect(useSession.getState().panel).toBe('finale')
     expect(useGame.getState().badges).toEqual(expect.arrayContaining(['first-day', 'on-time']))
   })
-  test('being late never blocks the story', () => {
+  test('no step of any quest can run out of time', () => {
     startQuest('story')
-    useGame.getState().set({ questStep: { story: 5 } })
-    useGame.getState().setHour(14.4)
-    checkLate(14.4)
-    expect(useSave.getState().late).toEqual(['lunch'])
-    const { options } = dialogueFor('dhaniya')
-    options![0].act!()
-    expect(at('story')).toBe('class')
-    useGame.getState().setHour(15)
-    checkLate(15)
-    talk('jaiphal'); talk('elaichi'); talk('kulfi')
-    expect(useGame.getState().badges).toContain('first-day')
-    expect(useGame.getState().badges).not.toContain('on-time')
+    for (const hour of [14.4, 23.5, 3]) {
+      useGame.getState().set({ questStep: { story: 6 } })
+      useGame.getState().setHour(hour)
+      expect(dialogueFor('jaiphal').lines.join(' ')).not.toMatch(/late|time/i)
+      talk('jaiphal')
+      expect(at('story'), `class at ${hour}`).toBe('library')
+    }
   })
   test('reaching one spot moves only the quest that asked for it', () => {
     startQuest('story'); startQuest('sutras', true)
@@ -113,7 +104,7 @@ describe('quests', () => {
     expect(at('sutras')).toBe('climb')
     for (const q of QUESTS) for (const s of q.steps) if (s.on.startsWith('reach')) expect(s.on, `${q.id}/${s.id}`).toBe(`reach:${s.spot!.slice(3)}`)
   })
-  test('a late first lunch is served whenever no meal is on, and chai is not lunch', () => {
+  test('the mess serves at any hour, and chai is not lunch', () => {
     for (const hour of [23.5, 10, 3, 16]) {
       useGame.getState().reset(); useSave.getState().wipe()
       startQuest('story')
@@ -127,17 +118,14 @@ describe('quests', () => {
       expect(at('story'), `plate at ${hour}`).toBe('class')
     }
   })
-  test('the first day can be played again to earn the on-time badge', () => {
+  test('the first day can be played again', () => {
     startQuest('story')
-    useGame.getState().set({ questStep: { story: 5 } })
-    checkLate(14.4)
     useGame.getState().set({ questStep: { story: 9 } })
     replay('story')
     emit('reach:fountain'); emit('reach:forest'); talk('mishti'); talk('kesar'); use('room')
-    expect(useSave.getState().late).toEqual([])
     dialogueFor('dhaniya').options![0].act!()
     talk('jaiphal'); talk('elaichi'); talk('kulfi')
-    expect(useGame.getState().badges).toContain('on-time')
+    expect(isDone(questById('story')!, steps())).toBe(true)
   })
   test('laundry that was never handed in, or handed in later than now, starts its three hours again', () => {
     for (const laundryAt of [null, 90]) {
@@ -222,11 +210,12 @@ describe('quests', () => {
     useGame.getState().setHour(19); openMini('ring'); endMini(3, 6)
     expect(useGame.getState().badges).toContain('damru')
   })
-  test('breakfast only counts at breakfast, and one meal pays once', () => {
+  test('any plate will do for Nimbu, and one meal pays once', () => {
     startQuest('breakfast')
-    eat('lunch', 'x', 'y')
+    eat('snack', 'x', 'y')
     expect(at('breakfast')).toBe('eat')
     eat('breakfast', 'x', 'y')
+    expect(at('breakfast')).toBe('end')
     const { xp } = useGame.getState()
     eat('breakfast', 'x', 'y')
     expect(useGame.getState().xp).toBe(xp)

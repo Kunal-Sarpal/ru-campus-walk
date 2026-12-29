@@ -17,11 +17,8 @@ export interface Step {
   /** Prompt for `use` steps. */
   label?: string
   xp: number
-  /** Moves the clock when the step begins, so the story always starts each part with time in hand. */
+  /** Moves the clock when the step begins, so each part of the story has its own light. */
   clock?: { hour: number; note: string }
-  /** The hour this should be done by. Being late never fails a quest; it only changes what people say. */
-  before?: number
-  late?: string
 }
 export type QuestId =
   | 'story' | 'clan' | 'walk' | 'breakfast' | 'laundry' | 'sapling' | 'tokens' | 'failures' | 'chai' | 'damru' | 'jali' | 'hoops' | 'rally' | 'sutras'
@@ -50,12 +47,12 @@ export const QUESTS: readonly Quest[] = [
       { id: 'reception', text: 'Check in at Block A reception', hint: 'Cross the court. BLOCK A is written above the glass doors.', spot: 'npc:kesar', on: 'talk:kesar', xp: 30 },
       { id: 'room', text: 'Find your hostel room and drop your bags', hint: 'Go in at the front door, take the lift to level 3, then look for the open room. For R1, the front door is on the west road, round the back of Pushpa Devi.', spot: 'hostel:room', on: 'use:room', label: 'Drop your bags', xp: 50 },
       {
-        id: 'lunch', text: 'Eat at the mess before lunch closes at 2 pm', hint: 'The two-storey glass box at the north end of Block A. The counter is at the back. Pushpa Devi Dining Hall is fine too.', spot: 'npc:dhaniya', on: 'meal', xp: 40,
-        clock: { hour: 13, note: 'One nap later' }, before: 14, late: 'Lunch has closed, but go anyway. Dhaniya bhaiya never sends anyone away hungry.',
+        id: 'lunch', text: 'Eat at the mess', hint: 'The two-storey glass box at the north end of Block A. The counter is at the back. Pushpa Devi Dining Hall is fine too.', spot: 'npc:dhaniya', on: 'meal', xp: 40,
+        clock: { hour: 13, note: 'One nap later' },
       },
       {
-        id: 'class', text: 'Reach class in A 103 by 2 pm', hint: 'It is in Block A, on level 1. From the mess, walk through to reception and take the lift or the stairs. The room with the red desks is down the corridor.', spot: 'npc:jaiphal', on: 'talk:jaiphal', xp: 50,
-        clock: { hour: 13.55, note: 'Food finished, chaas finished' }, before: 14, late: 'You are late. Go in quietly. Everyone has done it once.',
+        id: 'class', text: 'Find your first class, in A 103', hint: 'It is in Block A, on level 1. From the mess, walk through to reception and take the lift or the stairs. The room with the red desks is down the corridor.', spot: 'npc:jaiphal', on: 'talk:jaiphal', xp: 50,
+        clock: { hour: 13.55, note: 'Food finished, chaas finished' },
       },
       { id: 'library', text: 'Say hello at Ashok Goel Library', hint: 'Block B, level 2. The nice way is up to the design floor in Block A, one level above your class, and over the stone bridge. The lift in Block B works too.', spot: 'npc:elaichi', on: 'talk:elaichi', xp: 40, clock: { hour: 16, note: 'After class' } },
       { id: 'neem', text: 'Meet everyone at the big neem tree this evening', hint: 'The lone big tree on the lawn in front of R1, with red benches round it.', spot: 'npc:kulfi', on: 'talk:kulfi', xp: 60, clock: { hour: 17.4, note: 'Evening' } },
@@ -75,9 +72,9 @@ export const QUESTS: readonly Quest[] = [
     steps: [{ id: 'metres', text: 'Walk 100 km around campus, over as many visits as you need', hint: 'One lap of the lawn is about 330 metres. Badges at 1, 10 and 42 km too.', spot: null, on: 'have:metres', need: 100_000, xp: 0 }],
   },
   {
-    id: 'breakfast', title: 'Breakfast before it closes', giver: 'nimbu', xp: 60, clan: 20, badge: 'early', blurb: 'Breakfast is missed by minutes, every single day. Be the one who makes it.',
-    end: 'Hot aloo paratha, on time. You are now a legend in your corridor.',
-    steps: [{ id: 'eat', text: 'Eat breakfast in either dining hall between 7 and 9 am', hint: 'Missed it? Rest in your hostel room until morning and try again.', spot: 'npc:dhaniya', on: 'meal:breakfast', xp: 40 }],
+    id: 'breakfast', title: 'One plate for Nimbu', giver: 'nimbu', xp: 60, clan: 20, badge: 'early', blurb: 'Nimbu sleeps through every meal. Eat one in Nimbu\'s name.',
+    end: 'Hot food, second helping. Nimbu could smell it from upstairs.',
+    steps: [{ id: 'eat', text: 'Eat a plate in either dining hall', hint: 'Dhaniya bhaiya is at the counter, at the back of the mess.', spot: 'npc:dhaniya', on: 'meal', xp: 40 }],
   },
   {
     id: 'laundry', title: 'Laundry run', giver: 'reetha', xp: 60, clan: 20, badge: 'laundry', blurb: 'The chair in your room is no longer a chair. It is a mountain of clothes.',
@@ -121,7 +118,7 @@ export const QUESTS: readonly Quest[] = [
   {
     id: 'damru', title: 'Damru night ring toss', giver: 'batasha', xp: 90, clan: 40, badge: 'damru', blurb: 'Lanterns, drums and a ring toss under the neem. Land three rings after dark to win a food coupon.',
     end: 'Three rings! Batasha hands you a food coupon and a very suspicious look.',
-    steps: [{ id: 'toss', text: 'Land three rings after dark, under the neem tree', hint: 'The lanterns come on at 6:30 pm. You can practise in daylight.', spot: 'npc:batasha', on: 'mini:ring-night', need: 3, xp: 50 }],
+    steps: [{ id: 'toss', text: 'Land three rings after dark, under the neem tree', hint: 'The lanterns come on after sunset. You can practise in daylight.', spot: 'npc:batasha', on: 'mini:ring-night', need: 3, xp: 50 }],
   },
   {
     id: 'jali', title: 'Mend the jali', giver: 'kokum', xp: 70, clan: 25, badge: 'jali', blurb: 'The cream stone screens on every block follow one rule. Turn the pieces until the pattern joins up.',

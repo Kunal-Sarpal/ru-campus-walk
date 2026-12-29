@@ -24,7 +24,7 @@ function Ready({ mini }: { mini: MiniState }) {
     <Modal label={i.title} onClose={closeMini} className="ru-sheet">
       <h2>{i.title}</h2>
       <p className="ru-big">{i.about}</p><p>{touch ? i.touch : i.keys}</p>
-      {mini.id === 'ring' && !mini.night && <p className="ru-hint">Practice round. The coupon game runs after 6:30 pm.</p>}
+      {mini.id === 'ring' && !mini.night && <p className="ru-hint">Practice round. The coupon game runs after dark.</p>}
       <div className="ru-replies"><button type="button" data-strong data-first onClick={() => patchMini({ phase: 'play', score: 0, left: i.max, message: '' })}>Start</button><button type="button" onClick={closeMini}>Not now</button></div>
     </Modal>
   )

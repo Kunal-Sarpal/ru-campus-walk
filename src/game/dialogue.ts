@@ -1,4 +1,3 @@
-import { mealAt } from '../env'
 import { useGame } from '../state/store'
 import { clanById, type ClanId } from './data/clans'
 import { DISHES, ORDERS, orderText, type Meal } from './data/menu'
@@ -24,18 +23,14 @@ const reply = (talk: Talk | null, lines: string[], options?: Option[]): Talk => 
 const current = () => useSession.getState().talk
 
 const MEALS: Record<Meal, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' }
-function counter(where: string): Says {
-  const meal = mealAt(hour())
-  if (meal) return {
-    lines: [`${MEALS[meal]} is on! Take a plate. What will you have?`],
+/** There is always something hot. Only the menu follows the sun. */
+const cooking = (h: number): Meal => (h >= 5 && h < 11 ? 'breakfast' : h >= 11 && h < 17 ? 'lunch' : 'dinner')
+function counter(): Says {
+  const meal = cooking(hour())
+  return {
+    lines: [`${MEALS[meal]} is hot! Take a plate. What will you have?`],
     options: DISHES[meal].map((d): Option => ({ label: d.name, act: () => eat(meal, d.name, d.line) })),
   }
-  // The step begins at one, so with no meal on, whatever the hour, lunch has come and gone.
-  if (isStep('story', 'lunch')) return {
-    lines: ['Arre, lunch is closed, beta.', 'But first day and empty stomach? Not in my mess. I kept one plate for you.'],
-    options: [{ label: 'You are the best, bhaiya', strong: true, act: () => eat('kept', 'The saved plate', 'Matar paneer, still warm. You will remember this one.') }],
-  }
-  return { lines: [`${where} is resting. So am I, a little.`, 'Breakfast 7 to 9, lunch 12:30 to 2, dinner 7:30 to 9:30. Set an alarm, haan?'], options: [bye] }
 }
 
 function tellOrder(): { lines: string[]; options: Option[] } {
@@ -84,8 +79,8 @@ export function dialogueFor(id: NpcId): Says {
         lines: ['Welcome to Block A! ID card, smile, done. That was the whole form.', 'Now the big question. Which hostel would you like?'], options: [pickHostel('r1'), pickHostel('new'), pickHostel('old')],
       }
       return { lines: [`You are in ${HOSTELS[save.hostel].name}. Would you like to move? No forms, no stamps. It is a miracle.`], options: [...(['r1', 'new', 'old'] as const).filter((h) => h !== save.hostel).map(pickHostel), { label: 'I like it there', strong: true }] }
-    case 'dhaniya': return counter('The mess')
-    case 'haldi': return counter('Pushpa Devi Dining Hall')
+    case 'dhaniya': return counter()
+    case 'haldi': return counter()
     case 'idli': return captain('chola', 'Chola clan. We sailed ships. You can at least walk to the football ground.', 'Captain on deck! I am the captain. It is my deck.')
     case 'tilgul': return captain('maratha', 'Maratha clan! Small group, full planning, zero sleep before inter-clan day.', 'My favourite strategist. Do not tell the other four hundred.')
     case 'upma': return captain('vijaya', 'Vijaya clan. We build things that stay up. Mostly. The tent was not our fault.', 'Good, you are here. We need someone who can carry chairs AND ideas.')
@@ -100,9 +95,7 @@ export function dialogueFor(id: NpcId): Says {
       if (notStarted('sutras')) return { lines: ['Did you notice the red letters on the glass wall? Fourteen little lines of sound. A whole grammar starts there.', 'Read them, then go up the hung stair. That is my favourite walk in this building.'], options: [start('sutras', 'Show me'), later] }
       return { lines: ['Books are like chai. Better slow, and better shared. Return both cups.'], options: [bye] }
     case 'jaiphal': {
-      if (isStep('story', 'class')) return save.late.includes('class')
-        ? { lines: ['Aaiye, aaiye. We were just discussing time. You have given us a live example.', 'Sit. Today we ask one question: what would you build if nobody could laugh at you?', '...Good. Keep that answer. Class over.'], options: [{ label: 'Sorry, sir. And thank you, sir', strong: true }] }
-        : { lines: ['On time! On the first day! Class, please look at this rare bird.', 'Today we ask one question: what would you build if nobody could laugh at you?', '...Good. Keep that answer. Class over.'], options: [{ label: 'Thank you, sir', strong: true }] }
+      if (isStep('story', 'class')) return { lines: ['Aaiye, aaiye. A new face! Class, make some space on the bench.', 'Today we ask one question: what would you build if nobody could laugh at you?', '...Good. Keep that answer. Class over.'], options: [{ label: 'Thank you, sir', strong: true }] }
       return { lines: ['No class now. Even professors get chai breaks.', 'Vyakti, vichar, vyavastha. The person, the idea, the system. Start with the first. That is you.'], options: [bye] }
     }
     case 'adrak':
@@ -131,9 +124,9 @@ export function dialogueFor(id: NpcId): Says {
       if (hour() >= 17 || hour() < 6) return { lines: ['Stay for the lanterns. Batasha runs a ring toss after dark, just there. He cheats, but in a friendly way.'], options: [bye] }
       return { lines: ['We are saving this shade for the evening. You are allowed to help.'], options: [bye] }
     case 'nimbu':
-      if (notStarted('breakfast')) return { lines: ['I have missed breakfast eleven days in a row. By four minutes. Every time four minutes.', 'If you make it before 9, please eat one paratha in my name.'], options: [start('breakfast', 'I accept this mission'), later] }
-      if (done('breakfast')) return { lines: ['You made it to breakfast? What does the sun look like at that time?'], options: [bye] }
-      return { lines: ['7 to 9 am. Do not trust the snooze button. The snooze button is against us.'], options: [bye] }
+      if (notStarted('breakfast')) return { lines: ['I have slept through eleven meals in a row. My blanket is against me.', 'If you go to the mess, please eat one plate in my name.'], options: [start('breakfast', 'I accept this mission'), later] }
+      if (done('breakfast')) return { lines: ['You ate for both of us? I felt it. I felt the paratha.'], options: [bye] }
+      return { lines: ['Go to the counter at the back of the mess. Ask Dhaniya bhaiya. Eat slowly, for me.'], options: [bye] }
     case 'barfi': {
       if (isStep('chai', 'hear')) return tellOrder()
       if (isStep('chai', 'order')) return { lines: ['Forgot already? Last time, haan.', `${save.order ? orderText(save.order) : 'Two cutting chai'}.`], options: [{ label: 'Now I have it', strong: true }] }

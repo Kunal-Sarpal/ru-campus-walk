@@ -5,7 +5,7 @@ import type { MiniId } from './rules'
 export interface Option { label: string; act?: () => Talk | void; strong?: boolean }
 export interface Talk { actor: string; name: string; role: string; lines: string[]; options?: Option[]; onEnd?: () => void }
 export interface Toast { id: number; kind: 'xp' | 'quest' | 'badge' | 'find' | 'note'; title: string; text?: string; xp?: number; /** Names something that is only a best guess. */ guess?: boolean; /** Offers to load the page again. */ reload?: boolean }
-export type PanelId = 'start' | 'journal' | 'map' | 'options' | 'order' | 'rest' | 'finale'
+export type PanelId = 'start' | 'explore' | 'journal' | 'map' | 'options' | 'order' | 'rest' | 'finale'
 export interface MiniState { id: MiniId; phase: 'ready' | 'play' | 'over'; score: number; left: number; night: boolean; message: string }
 
 interface Session {

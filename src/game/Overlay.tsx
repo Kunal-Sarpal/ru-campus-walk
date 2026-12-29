@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useBlockInput, usePlayerState } from '../player'
 import { useLift } from '../world/lift'
 import { show, useSession } from './session'
+import { Explore } from './ui/Explore'
 import { Hud, keepPlace } from './ui/Hud'
 import { Journal } from './ui/Journal'
 import { MapPanel } from './ui/MapPanel'
@@ -13,16 +14,16 @@ import { TalkBox } from './ui/Talk'
 import { TourBar } from './ui/Tour'
 import '../ui/game.css'
 
-const PANELS = { start: Start, journal: Journal, map: MapPanel, options: Options, order: OrderPanel, rest: RestPanel, finale: Finale } as const
+const PANELS = { start: Start, explore: Explore, journal: Journal, map: MapPanel, options: Options, order: OrderPanel, rest: RestPanel, finale: Finale } as const
 
-const KEYS: Partial<Record<string, 'journal' | 'map' | 'options'>> = { KeyJ: 'journal', KeyM: 'map', KeyO: 'options' }
-/** M, J and O open their panel, swap between panels, and close it again. */
+const KEYS: Partial<Record<string, 'explore' | 'journal' | 'map' | 'options'>> = { KeyX: 'explore', KeyJ: 'journal', KeyM: 'map', KeyO: 'options' }
+/** X, M, J and O open their panel, swap between panels, and close it again. */
 function usePanelKeys() {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const to = KEYS[e.code]
       if (!to || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
-      const s = useSession.getState(), swap = s.panel === 'journal' || s.panel === 'map' || s.panel === 'options'
+      const s = useSession.getState(), swap = s.panel === 'explore' || s.panel === 'journal' || s.panel === 'map' || s.panel === 'options'
       if (s.card || (!swap && usePlayerState.getState().inputBlocked)) return
       e.preventDefault()
       if (!swap) keepPlace()

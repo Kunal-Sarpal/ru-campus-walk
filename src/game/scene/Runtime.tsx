@@ -8,13 +8,12 @@ import { PLACES, ROOMS } from '../../world/rooms'
 import { HOSTELS, leadTo, unsure } from '../data/places'
 import { QUESTS, questById } from '../data/quests'
 import { roomById } from '../../world/rooms'
-import { addMetres, applySeason, award, checkLanding, checkLate, emit, placeLaundry, sawPlace, settle, targetOf, use } from '../director'
+import { addMetres, applySeason, award, checkLanding, emit, placeLaundry, sawPlace, settle, targetOf, use } from '../director'
 import { currentStep, stepLength } from '../rules'
 import { useSave } from '../save'
 import { guide, show, useSession } from '../session'
 
-/** Slow enough to walk, chat and still make it before the bell. */
-const TIMED_PACE = 0.22
+
 const BEAT = 0.2
 
 /** Everything that watches the player: guidance, arrivals, walking distance, deadlines and the pace of the clock. */
@@ -74,7 +73,7 @@ export function Runtime() {
 
     const followed = save.following ? questById(save.following) : undefined
     const step = followed ? currentStep(followed, game.questStep) : null
-    const pace = busy ? 0 : QUESTS.some((q) => currentStep(q, game.questStep)?.before !== undefined) ? Math.min(save.pace, TIMED_PACE) : save.pace
+    const pace = busy ? 0 : save.pace
     if (game.timeSpeed !== pace) game.set({ timeSpeed: pace })
 
     const target = step ? targetOf(step) : null
@@ -94,7 +93,6 @@ export function Runtime() {
       const t = targetOf(s)!
       if (Math.hypot(t.p[0] - x, t.p[2] - z) < (t.radius ?? 5) && Math.abs(t.p[1] - y) < 1.6 && playerPose.grounded) { emit(s.on); break }
     }
-    checkLate(env.hour)
     if (session.cooling !== null && session.cooling > 0) {
       r.cool += dt
       if (r.cool >= 1) { useSession.setState({ cooling: Math.max(0, session.cooling - Math.round(r.cool)) }); r.cool = 0 }

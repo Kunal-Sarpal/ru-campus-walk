@@ -15,7 +15,7 @@ export const TOUR: readonly Stop[] = [
   { title: 'The forecourt', text: 'Red brick, cream jali and teal glass. Block B is on the left, Block C on the right, with stone bridges between them.', from: [50.4, 7, 131], to: [12, 5, 112.4], ...place('forecourt') },
   { title: 'Miyawaki Forest', text: 'A pocket forest planted close together, so the trees race each other to the light.', from: [48.6, 2.2, 125], to: [40.6, 1.8, 113], ...place('forecourt') },
   { title: 'The inner court', text: 'Everyone crosses this court. Block A stands at the back, with the mess in the two-storey glass box on its north end.', from: [-7.5, 3, 119.6], to: [-34, 5.4, 102], ...place('court') },
-  { title: 'The mess', text: 'Two storeys high, with a zigzag floor and a gallery above. Lunch closes at two here, more or less.', from: at('mess', 2, 3.4, 2), to: at('mess', -12.6, 1.2, -8.8), ...room('mess') },
+  { title: 'The mess', text: 'Two storeys high, with a zigzag floor and a gallery above. The food counter is under the gallery.', from: at('mess', 2, 3.4, 2), to: at('mess', -12.6, 1.2, -8.8), ...room('mess') },
   { title: 'Ashok Goel Library', text: 'Block B, level 2. The curved stair hangs from the ceiling on thin rods, inside an oval atrium.', from: at('library', 1.1, 2.4, -0.5), to: at('library', 13.6, 2.3, 6.8), ...room('library') },
   { title: 'The big neem', text: 'The lone tree on the lawn, with red benches in its shade. Evenings happen here.', from: [38.5, 2.6, 47], to: [23.5, 3.2, 34], ...place('lawn') },
   { title: 'R1 and Pushpa Devi', text: 'R1 is the tall slab. Pushpa Devi Dining Hall is the glass front at its foot, and one of two places to eat.', from: [-8, 4.2, 74], to: [-40, 10, 26], ...place('pushpa-devi') },

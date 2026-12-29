@@ -1,4 +1,4 @@
-import { mealAt, uiChime, useEnv } from '../env'
+import { uiChime, useEnv } from '../env'
 import { playerPose, standUp, teleport, usePlayerState } from '../player'
 import { savingFailed } from '../state/device'
 import { useGame } from '../state/store'
@@ -14,7 +14,7 @@ import type { Meal } from './data/menu'
 import { npcById, type NpcId } from './data/npcs'
 import { HOSTELS, spotOf, type Spot } from './data/places'
 import { QUESTS, questById, type Quest, type QuestId, type Step } from './data/quests'
-import { WALK_BADGES, counted, currentStep, hoursOn, isActive, isDone, isLate, levelFor, matches, type MiniId } from './rules'
+import { WALK_BADGES, counted, currentStep, hoursOn, isActive, isDone, levelFor, matches, type MiniId } from './rules'
 import { countersOf, progress, useSave } from './save'
 import { resetAim, show, toast, useSession, type Talk } from './session'
 
@@ -61,7 +61,6 @@ export function skipTo(hour: number, title: string, text: string) {
 function enter(quest: Quest, step: Step) {
   if (step.clock) skipTo(step.clock.hour, step.clock.note, step.text)
   const s = save()
-  if (s.late.includes(step.id)) s.put({ late: s.late.filter((x) => x !== step.id) })
   if (quest.id === 'chai') useSession.setState({ cooling: step.id === 'bring' ? 130 : null })
   if (step.id === 'wait') s.put({ laundryAt: s.clock })
 }
@@ -112,7 +111,7 @@ function finish(q: Quest, paid: boolean) {
   award(q.badge)
   if (q.id === 'chai') useSession.setState({ cooling: null })
   if (q.id === 'story') {
-    if (!save().late.includes('lunch') && !save().late.includes('class')) award('on-time')
+    award('on-time')
     show('finale')
   }
   if (save().following === q.id) follow(QUESTS.find((x) => isActive(x, progress()) && x.id !== 'walk')?.id ?? null)
@@ -135,15 +134,6 @@ export function settle() {
   for (const q of QUESTS) {
     const step = currentStep(q, progress())
     if (step && counted(step, have)) advance(q, step)
-  }
-}
-/** Marks timed steps that have run out. They stay open. */
-export function checkLate(hour: number) {
-  for (const q of QUESTS) {
-    const step = currentStep(q, progress())
-    if (!step?.before || save().late.includes(step.id) || !isLate(step.before, hour)) continue
-    save().put({ late: [...save().late, step.id] })
-    toast({ kind: 'note', title: 'Running late', text: step.late })
   }
 }
 export const isStep = (quest: QuestId, step: string) => currentStep(questById(quest)!, progress())?.id === step
@@ -180,8 +170,8 @@ export function joinClan(id: ClanId) {
 }
 export const clanOf = (npc: string) => CLANS.find((c) => c.captain === npc)
 
-/** `kept` is the plate saved for a late first lunch. A `snack` is not a meal: it pays nothing and no quest counts it. */
-export function eat(meal: Meal | 'kept' | 'snack', dish: string, line: string) {
+/** A `snack` is not a meal: it pays nothing and no quest counts it. */
+export function eat(meal: Meal | 'snack', dish: string, line: string) {
   const s = save(), [last, at] = s.lastMeal.split('@'), again = last === meal && s.clock - Number(at) < 3
   toast({ kind: 'note', title: dish, text: line })
   if (meal === 'snack') return
@@ -189,7 +179,6 @@ export function eat(meal: Meal | 'kept' | 'snack', dish: string, line: string) {
   if (!again) gainXp(10)
   emit(`meal:${meal}`)
 }
-export const mealNow = () => mealAt(game().hour)
 
 // ---------------------------------------------------------------- games, finds, travel
 

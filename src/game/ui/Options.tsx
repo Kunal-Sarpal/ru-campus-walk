@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { SCHEDULE, SCHEDULE_NOTE, periodAt } from '../../env'
 import { useGame } from '../../state/store'
 import { eraseAll } from '../director'
-import { SEASONS, clockText } from '../rules'
+import { explore } from '../explore'
+import { SEASONS, lightAt } from '../rules'
 import { useSave } from '../save'
 import { show } from '../session'
 import { Choice, Panel } from './parts'
@@ -14,15 +14,18 @@ export function Options() {
   return (
     <Panel title="Options" onClose={() => show(null)} className="ru-options">
       <section>
-        <h3>Time and weather</h3>
-        <label className="ru-time" htmlFor="ru-hour"><b>{clockText(g.hour)}</b><span>{periodAt(g.hour).label}</span></label>
-        <input id="ru-hour" type="range" min={0} max={23.75} step={0.25} value={Math.floor(g.hour * 4) / 4} onChange={(e) => g.setHour(Number(e.target.value))} aria-valuetext={`${clockText(g.hour)}, ${periodAt(g.hour).label}`} data-first />
-        <div className="ru-day" aria-hidden="true">{SCHEDULE.filter((p) => p.start < p.end).map((p) => <button key={p.id} type="button" tabIndex={-1} onClick={() => g.setHour(p.start + 0.05)} style={{ left: `${(p.start / 24) * 100}%`, width: `${((p.end - p.start) / 24) * 100}%` }}>{p.label.split(' ')[0]}</button>)}</div>
-        <p className="ru-lead">{SCHEDULE_NOTE}</p>
-        <Choice label="Speed of time" value={s.pace} options={[[0, 'Stopped'], [0.25, 'Slow'], [0.5, 'Normal'], [1, 'Quick'], [4, 'Fast']]} onChange={(pace) => s.put({ pace })} note="The clock waits while a panel is open, and slows down when a quest has a deadline." />
+        <h3>Light and weather</h3>
+        <label className="ru-time" htmlFor="ru-hour"><b>{lightAt(g.hour)}</b></label>
+        <input id="ru-hour" type="range" min={0} max={23.75} step={0.25} value={Math.floor(g.hour * 4) / 4} onChange={(e) => g.setHour(Number(e.target.value))} aria-label="Move the sun" aria-valuetext={lightAt(g.hour)} data-first />
+        <Choice label="Speed of time" value={s.pace} options={[[0, 'Stopped'], [0.25, 'Slow'], [0.5, 'Normal'], [1, 'Quick'], [4, 'Fast']]} onChange={(pace) => s.put({ pace })} note="How fast the sun moves. It waits while a panel is open." />
         <Choice label="Weather" value={g.weather} options={[['clear', 'Clear'], ['fog', 'Winter fog'], ['rain', 'Rain']]} onChange={(weather) => g.set({ weather })} />
         <Choice label="Season" value={s.season} options={SEASONS.map((x) => [x, cap(x)] as const)} onChange={(season) => s.put({ season })} />
-        <Choice label="Damru Fest" value={s.fest ? 'on' : 'off'} options={[['off', 'Packed away'], ['on', 'Set up']]} onChange={(v) => s.put({ fest: v === 'on' })} note="Stage, stalls and lights on the grounds, placed from videos of the fest. Best after sunset." />
+        <div className="ru-fest">
+          <h4>Damru Fest</h4>
+          <p>{s.fest ? 'The stage, stalls and lights are up on the grounds.' : 'Puts up the stage, stalls and lights, and takes you there after dark.'}</p>
+          <button type="button" className="ru-btn ru-strong" onClick={() => explore('fest')}>{s.fest ? 'Go to the fest' : 'Set it up and go'}</button>
+          {s.fest && <button type="button" className="ru-btn" onClick={() => s.put({ fest: false })}>Pack it away</button>}
+        </div>
       </section>
       <section>
         <h3>View and sound</h3>
@@ -41,7 +44,6 @@ export function Options() {
         <p><a href={`${import.meta.env.BASE_URL}campus-outlines.json`} download>Download the outline data</a>. You can reuse it under the same licence.</p>
         <p>Built with free software. <a href={`${import.meta.env.BASE_URL}licences.txt`} target="_blank" rel="noreferrer">Read the licences</a>.</p>
         <p>Rooms follow public videos filmed between 2023 and 2026, and some will have changed. Anything marked "Best guess" is not confirmed.</p>
-        <p>Meal, class and sports times are approximate and made up for the game.</p>
         <p>Every person you meet is invented and named after food. Any likeness to a real student or member of staff is accidental.</p>
       </section>
       <section>

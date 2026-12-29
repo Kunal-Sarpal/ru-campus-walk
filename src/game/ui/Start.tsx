@@ -4,8 +4,10 @@ import { useGame, type Avatar } from '../../state/store'
 import { HAIRS, SKINS } from '../data/npcs'
 import { questById } from '../data/quests'
 import { begin, eraseAll } from '../director'
+import { OUTINGS, askedFor, explore } from '../explore'
 import { currentStep, isDone, levelFor } from '../rules'
 import { useSave } from '../save'
+import { show } from '../session'
 import { Icon } from './parts'
 
 const TOPS = [['#b3262e', 'Red'], ['#1f6470', 'Teal'], ['#e8b93a', 'Marigold'], ['#f1ece0', 'Cream'], ['#3c7a5a', 'Green'], ['#5a4a7a', 'Purple']] as const
@@ -44,7 +46,7 @@ export function Controls() {
   const touch = usePlayerState((s) => s.touch)
   const rows = touch
     ? [['Left thumb', 'Walk'], ['Drag the view', 'Look around'], ['Red button', 'Talk or use'], ['Double arrow', 'Run'], ['Arrow off a line', 'Jump'], ['Eye', 'Change the camera']]
-    : [['W A S D', 'Walk'], ['Mouse', 'Look around'], ['E', 'Talk or use'], ['Shift', 'Run'], ['Space', 'Jump'], ['V', 'Change the camera'], ['C', 'Sit down'], ['B', 'Get off the bicycle'], ['M', 'Map'], ['J', 'Journal'], ['O', 'Options']]
+    : [['W A S D', 'Walk'], ['Mouse', 'Look around'], ['E', 'Talk or use'], ['Shift', 'Run'], ['Space', 'Jump'], ['V', 'Change the camera'], ['C', 'Sit down'], ['B', 'Get off the bicycle'], ['X', 'Explore'], ['M', 'Map'], ['J', 'Journal'], ['O', 'Options']]
   return <dl className="ru-controls">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 }
 
@@ -54,7 +56,7 @@ const reveal = (e: { currentTarget: HTMLDetailsElement }) => { if (e.currentTarg
 /** A piece of the front facade: brick frames around cream stone, jali and teal glass, with the ways in as its bays. */
 export function Start() {
   const started = useSave((s) => s.started), progress = useGame((s) => s.questStep), xp = useGame((s) => s.xp), [erase, setErase] = useState(false)
-  const story = questById('story')!, step = currentStep(story, progress), done = isDone(story, progress), level = levelFor(xp)
+  const story = questById('story')!, step = currentStep(story, progress), done = isDone(story, progress), level = levelFor(xp), asked = askedFor(location.search)
   return (
     <main className="ru-start">
       <div className="ru-facade">
@@ -63,14 +65,20 @@ export function Start() {
           <p>A campus you can walk around, in your browser.</p>
         </header>
         <div className="ru-jali" aria-hidden="true" />
+        {asked && (
+          <button type="button" className="ru-way ru-way-main" onClick={() => { begin('roam', !started); explore(asked.id) }}>
+            <strong>{asked.name}</strong><span>{asked.line}</span><Icon name="next" />
+          </button>
+        )}
         {started && (
-          <button type="button" className="ru-way ru-way-main" onClick={() => begin(step ? 'story' : 'roam', false)}>
+          <button type="button" className={`ru-way ${asked ? '' : 'ru-way-main'}`} onClick={() => begin(step ? 'story' : 'roam', false)}>
             <strong>Continue</strong><span>{step ? step.text : `Level ${level.number}, ${level.name}`}</span><Icon name="next" />
           </button>
         )}
-        <button type="button" className={`ru-way ${started ? '' : 'ru-way-main'}`} onClick={() => begin('story', !started)} disabled={done}>
+        <button type="button" className={`ru-way ${started || asked ? '' : 'ru-way-main'}`} onClick={() => begin('story', !started)} disabled={done}>
           <strong>Story</strong><span>{done ? 'Finished. Side quests are in the journal' : 'Your first day, gate to neem tree'}</span><Icon name="next" />
         </button>
+        <button type="button" className="ru-way" onClick={() => { begin('roam', !started); show('explore') }}><strong>Explore</strong><span>{OUTINGS.length} things to try, one press away</span><Icon name="next" /></button>
         <button type="button" className="ru-way" onClick={() => begin('roam', !started)}><strong>Free roam</strong><span>No goals. Just walk around</span><Icon name="next" /></button>
         <button type="button" className="ru-way" onClick={() => begin('tour', !started)}><strong>Guided tour</strong><span>Thirteen stops, about two minutes</span><Icon name="next" /></button>
         <details className="ru-fold" onToggle={reveal}><summary>Your look</summary><Look /></details>

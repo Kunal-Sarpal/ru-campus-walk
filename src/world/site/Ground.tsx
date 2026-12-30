@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import { Colliders, getMaterial, rng, type MatKey } from '../../kit'
-import { makeCanvas } from '../../kit/textures'
+import { Colliders, getMaterial, makeCanvasTexture, rng, type MatKey } from '../../kit'
 import { useZone, type Zone } from '../../stage'
 import type { Cell } from './partition'
 import { groundColliders, siteGround } from './surface'
@@ -34,25 +33,22 @@ function groundGeometry(cells: readonly Cell[]): THREE.BufferGeometry {
 
 /** Young winter wheat in drilled rows, seen from above. */
 function wheatMaterial(): THREE.MeshStandardMaterial {
-  const S = 512, [canvas, g] = makeCanvas(S, S), r = rng(97)
-  g.fillStyle = '#6d6a3c'
-  g.fillRect(0, 0, S, S)
-  for (let row = 0; row < 16; row++) for (let i = 0; i < 260; i++) {
-    const y = (row + 0.5) * (S / 16) + (r() - 0.5) * 17, x = r() * S, l = 5 + r() * 9
-    g.strokeStyle = ['#6f9440', '#85a64c', '#5d8138', '#9bb65c'][Math.floor(r() * 4)]
-    g.lineWidth = 1.2 + r() * 1.4
-    for (const ox of [-S, 0, S]) {
-      g.beginPath()
-      g.moveTo(x + ox, y)
-      g.lineTo(x + ox + (r() - 0.5) * 6, y - l)
-      g.stroke()
+  const S = 512, r = rng(97)
+  const map = makeCanvasTexture(S, S, (g) => {
+    g.fillStyle = '#6d6a3c'
+    g.fillRect(0, 0, S, S)
+    for (let row = 0; row < 16; row++) for (let i = 0; i < 260; i++) {
+      const y = (row + 0.5) * (S / 16) + (r() - 0.5) * 17, x = r() * S, l = 5 + r() * 9
+      g.strokeStyle = ['#6f9440', '#85a64c', '#5d8138', '#9bb65c'][Math.floor(r() * 4)]
+      g.lineWidth = 1.2 + r() * 1.4
+      for (const ox of [-S, 0, S]) {
+        g.beginPath()
+        g.moveTo(x + ox, y)
+        g.lineTo(x + ox + (r() - 0.5) * 6, y - l)
+        g.stroke()
+      }
     }
-  }
-  const map = new THREE.CanvasTexture(canvas)
-  map.wrapS = map.wrapT = THREE.RepeatWrapping
-  map.repeat.set(1 / 4, 1 / 4)
-  map.colorSpace = THREE.SRGBColorSpace
-  map.anisotropy = 8
+  }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, repeat: [1 / 4, 1 / 4] })
   return new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 1 })
 }
 

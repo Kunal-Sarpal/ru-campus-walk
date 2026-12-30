@@ -46,3 +46,12 @@ test('a save from before the walls moved keeps progress but starts at the gate',
   expect(await load(1)).toMatchObject({ ...old, lastPosition: null, lastHeading: null, lastBicycle: null })
   for (const raw of [null, undefined, 'text']) expect(restore(moved(raw))).toEqual(restore({}))
 })
+test('hydration preserves current quality when saved state omits or corrupts quality', async () => {
+  useGame.setState({ quality: 'low' })
+  disk.set('ru-campus-save', JSON.stringify({ state: { xp: 25, quality: 'invalid' }, version: 2 }))
+  await useGame.persist.rehydrate()
+  expect(useGame.getState()).toMatchObject({ xp: 25, quality: 'low' })
+  disk.set('ru-campus-save', JSON.stringify({ state: { xp: 30, quality: 'high' }, version: 2 }))
+  await useGame.persist.rehydrate()
+  expect(useGame.getState()).toMatchObject({ xp: 30, quality: 'high' })
+})

@@ -8,10 +8,10 @@ import { useRapier } from '@react-three/rapier'
 import * as THREE from 'three'
 import type { P3 } from '../types'
 import { Batch, type BoxCollider } from './batch'
+import { makeCanvasTexture } from './canvasTex'
 import { getMaterial, kitUniforms, matInfo, type MatKey } from './materials'
 import { FRAME, windowUnit } from './parts'
 import { propBatch, propDef, type PropKind } from './props'
-import { makeCanvas } from './textures'
 
 /** Keeps wind, fans, water and the flag moving. Kit components that animate already call it; harmless to repeat. */
 export function useKitClock(): void {
@@ -62,13 +62,18 @@ export interface PlacedProps {
 const euler = (r: number | P3 | undefined): P3 => (typeof r === 'number' ? [0, r, 0] : (r ?? [0, 0, 0]))
 
 /** Shows a finished Batch: one mesh per material, plus its colliders. */
-export function BatchMesh({ batch, collide = true, castShadow = true, position, rotation }: PlacedProps & {
+export function BatchMesh({ batch, collide = true, castShadow = true, keep = false, position, rotation }: PlacedProps & {
   batch: Batch
   collide?: boolean
   /** Turn off for interiors: the shell already blocks the sun. */
   castShadow?: boolean
+  /** Keep raw JS vertex buffers on `batch` when the same Batch is shared across multiple mounts/leaves. */
+  keep?: boolean
 }) {
   const meshes = useMemo(() => batch.toMeshes(), [batch])
+  useEffect(() => {
+    if (!keep) batch.release()
+  }, [batch, keep])
   useEffect(() => () => meshes.forEach((m) => m.geometry.dispose()), [meshes])
   useLayoutEffect(() => {
     for (const m of meshes) m.castShadow = castShadow && matInfo(m.name as MatKey).cast && m.geometry.userData.casting !== 0
@@ -85,19 +90,30 @@ export function BatchMesh({ batch, collide = true, castShadow = true, position, 
  * Builds a batch once and shows it. `build` runs again only when something in `deps` changes.
  * @example <KitBatch build={(b) => { slab(b, {...}); wall(b, {...}) }} />
  */
-export function KitBatch({ build, deps = [], ...rest }: PlacedProps & {
+export function KitBatch({ build, deps = [], collide = true, castShadow = true, position, rotation }: PlacedProps & {
   build: (b: Batch) => void
   deps?: readonly unknown[]
   collide?: boolean
   castShadow?: boolean
 }) {
-  const batch = useMemo(() => {
+  const { meshes, colliders } = useMemo(() => {
     const b = new Batch()
     build(b)
-    return b
+    const m = b.toMeshes()
+    b.release()
+    return { meshes: m, colliders: b.colliders }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
-  return <BatchMesh batch={batch} {...rest} />
+  useEffect(() => () => meshes.forEach((m) => m.geometry.dispose()), [meshes])
+  useLayoutEffect(() => {
+    for (const m of meshes) m.castShadow = castShadow && matInfo(m.name as MatKey).cast && m.geometry.userData.casting !== 0
+  }, [meshes, castShadow])
+  return (
+    <group position={position} rotation={euler(rotation)} dispose={null}>
+      {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
+      {collide && colliders.length > 0 && <Colliders list={colliders} />}
+    </group>
+  )
 }
 
 export interface PropItem {
@@ -331,7 +347,7 @@ export function Door({ p, ry = 0, width = 1.2, height = 2.2, motion = 'slide', l
         return (
           <group key={i} ref={(g) => void (refs.current[i] = g)} position={[hinge, 0, motion === 'slide' ? -0.05 : 0]}>
             <group position={[x - hinge, 0, 0]} rotation={[0, flip, 0]}>
-              <BatchMesh batch={leaf} collide={false} />
+              <BatchMesh batch={leaf} collide={false} keep />
             </group>
           </group>
         )
@@ -390,53 +406,50 @@ export interface TextStyle {
 export function textTexture(o: TextStyle): THREE.CanvasTexture {
   const { lines, aspect, color = '#ffffff', background = '#c3202f', align = 'center', subScale = 0.55, weight = 700, border = false, arrow } = o
   const W = aspect >= 1 ? 1024 : Math.max(128, Math.round(1024 * aspect)), H = Math.max(64, Math.round(W / aspect))
-  const [c, g] = makeCanvas(W, H)
-  if (background !== 'transparent') {
-    g.fillStyle = background
-    g.fillRect(0, 0, W, H)
-  }
-  g.fillStyle = g.strokeStyle = color
-  const pad = Math.min(W, H) * 0.12, side = arrow ? Math.min(W * 0.22, H * 0.5) : 0
-  if (border) {
-    g.lineWidth = Math.max(2, Math.min(W, H) * 0.015)
-    g.strokeRect(pad * 0.4, pad * 0.4, W - pad * 0.8, H - pad * 0.8)
-  }
-  const font = (px: number) => `${weight} ${px}px "Segoe UI", "Helvetica Neue", "Noto Sans Devanagari", "Kohinoor Devanagari", Arial, sans-serif`
-  const rel = lines.map((_, i) => (i ? subScale : 1)), sum = rel.reduce((a, k) => a + k * 1.25, 0)
-  let px = (H - pad * 2) / sum
-  lines.forEach((t, i) => {
-    g.font = font(100 * rel[i])
-    const w = g.measureText(t).width
-    if (w > 0) px = Math.min(px, ((W - pad * 2 - side) / w) * 100)
+  return makeCanvasTexture(W, H, (g) => {
+    if (background !== 'transparent') {
+      g.fillStyle = background
+      g.fillRect(0, 0, W, H)
+    }
+    g.fillStyle = g.strokeStyle = color
+    const pad = Math.min(W, H) * 0.12, side = arrow ? Math.min(W * 0.22, H * 0.5) : 0
+    if (border) {
+      g.lineWidth = Math.max(2, Math.min(W, H) * 0.015)
+      g.strokeRect(pad * 0.4, pad * 0.4, W - pad * 0.8, H - pad * 0.8)
+    }
+    const font = (px: number) => `${weight} ${px}px "Segoe UI", "Helvetica Neue", "Noto Sans Devanagari", "Kohinoor Devanagari", Arial, sans-serif`
+    const rel = lines.map((_, i) => (i ? subScale : 1)), sum = rel.reduce((a, k) => a + k * 1.25, 0)
+    let px = (H - pad * 2) / sum
+    lines.forEach((t, i) => {
+      g.font = font(100 * rel[i])
+      const w = g.measureText(t).width
+      if (w > 0) px = Math.min(px, ((W - pad * 2 - side) / w) * 100)
+    })
+    g.textBaseline = 'middle'
+    g.textAlign = align
+    const left = arrow === 'left' ? side : 0
+    let y = H / 2 - (px * sum) / 2
+    lines.forEach((t, i) => {
+      const lh = px * rel[i] * 1.25
+      g.font = font(px * rel[i])
+      g.fillText(t, align === 'left' ? pad + left : left + (W - side) / 2, y + lh / 2)
+      y += lh
+    })
+    if (arrow) {
+      const s = side * 0.32
+      g.translate(arrow === 'left' ? pad + side * 0.35 : W - pad - side * 0.35, H / 2)
+      g.rotate({ right: 0, left: Math.PI, up: -Math.PI / 2 }[arrow])
+      g.lineWidth = s * 0.35
+      g.lineCap = g.lineJoin = 'round'
+      g.beginPath()
+      g.moveTo(-s, 0)
+      g.lineTo(s, 0)
+      g.moveTo(s * 0.25, -s * 0.7)
+      g.lineTo(s, 0)
+      g.lineTo(s * 0.25, s * 0.7)
+      g.stroke()
+    }
   })
-  g.textBaseline = 'middle'
-  g.textAlign = align
-  const left = arrow === 'left' ? side : 0
-  let y = H / 2 - (px * sum) / 2
-  lines.forEach((t, i) => {
-    const lh = px * rel[i] * 1.25
-    g.font = font(px * rel[i])
-    g.fillText(t, align === 'left' ? pad + left : left + (W - side) / 2, y + lh / 2)
-    y += lh
-  })
-  if (arrow) {
-    const s = side * 0.32
-    g.translate(arrow === 'left' ? pad + side * 0.35 : W - pad - side * 0.35, H / 2)
-    g.rotate({ right: 0, left: Math.PI, up: -Math.PI / 2 }[arrow])
-    g.lineWidth = s * 0.35
-    g.lineCap = g.lineJoin = 'round'
-    g.beginPath()
-    g.moveTo(-s, 0)
-    g.lineTo(s, 0)
-    g.moveTo(s * 0.25, -s * 0.7)
-    g.lineTo(s, 0)
-    g.lineTo(s * 0.25, s * 0.7)
-    g.stroke()
-  }
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 8
-  return t
 }
 
 export interface SignboardProps extends PlacedProps, Omit<TextStyle, 'aspect'> {

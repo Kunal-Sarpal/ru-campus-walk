@@ -3,6 +3,7 @@
  * them together cost one draw call. Layout is pure; the canvas is only touched when the texture is first needed.
  */
 import * as THREE from 'three'
+import { makeCanvasTexture } from '../../kit'
 import type { P3 } from '../../types'
 
 export type Ctx = CanvasRenderingContext2D
@@ -100,22 +101,18 @@ export class Sheet {
 
   /** Paints every cell. Needs a DOM. The caller disposes the texture. */
   texture(): THREE.CanvasTexture {
-    const c = document.createElement('canvas')
-    c.width = c.height = this.size
-    const g = c.getContext('2d')!
-    for (const cell of this.pack()) {
-      g.save()
-      g.translate(cell.x, cell.y)
-      g.beginPath()
-      g.rect(-GUTTER, -GUTTER, cell.w + GUTTER * 2, cell.h + GUTTER * 2)
-      g.clip()
-      cell.draw(g, cell.w, cell.h)
-      g.restore()
-    }
-    const t = new THREE.CanvasTexture(c)
-    t.colorSpace = THREE.SRGBColorSpace
-    t.anisotropy = 8
-    return t
+    const cells = this.pack()
+    return makeCanvasTexture(this.size, this.size, (g) => {
+      for (const cell of cells) {
+        g.save()
+        g.translate(cell.x, cell.y)
+        g.beginPath()
+        g.rect(-GUTTER, -GUTTER, cell.w + GUTTER * 2, cell.h + GUTTER * 2)
+        g.clip()
+        cell.draw(g, cell.w, cell.h)
+        g.restore()
+      }
+    })
   }
 }
 

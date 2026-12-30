@@ -290,6 +290,11 @@ export class Batch {
     return g
   }
 
+  /** Drops raw JS vertex arrays once meshes have been built, keeping colliders intact. */
+  release(): void {
+    this.bufs.clear()
+  }
+
   /** One mesh per material with the right shared material and shadow flags. Dispose the geometries yourself. */
   toMeshes(): THREE.Mesh[] {
     return this.materials.flatMap((key) => {

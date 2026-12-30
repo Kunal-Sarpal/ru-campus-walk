@@ -2,11 +2,43 @@ import { useFrame } from '@react-three/fiber'
 import { Component, Suspense, memo, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import type { Group } from 'three'
 import { playerPose } from '../player'
+import { isConstrainedDevice, useGame } from '../state/store'
 import { inView } from './inView'
 import { INTERIORS, SLACK, away, setPhase, type Interior } from './nearInteriors'
 
 const CHECK_SECONDS = 0.2
 const RETRY_MS = 2500, TRIES = 6
+/** Vertical margin (metres) around an interior's owned floors before mounting/unmounting upper stories. */
+const NEAR_Y = 5.5
+const DROP_Y = 8.5
+
+function verticalGap(it: Interior, y: number): number {
+  let best = Infinity
+  for (let i = 0; i < it.owns.length; i++) {
+    const b = it.owns[i]
+    const dy = y < b.y0 ? b.y0 - y : y > b.y1 ? y - b.y1 : 0
+    if (dy < best) best = dy
+  }
+  return best
+}
+
+/**
+ * Visible through an exterior window/door from outside the building (d > 0.4 keeps interior-only `within()` checks
+ * from pulling in unseen upper floors like Block A's design/upper storeys while standing on the ground floor).
+ */
+function seenFromOutside(it: Interior, x: number, y: number, z: number, d: number): boolean {
+  return d > 0.4 && it.seen(x, y + 1.7, z)
+}
+
+function shouldMount(it: Interior, x: number, y: number, z: number, d: number): boolean {
+  if (d >= it.near) return false
+  return verticalGap(it, y) <= NEAR_Y || seenFromOutside(it, x, y, z, d)
+}
+
+function shouldDrop(it: Interior, x: number, y: number, z: number, d: number, slack: number): boolean {
+  if (d > it.near + slack) return true
+  return verticalGap(it, y) > DROP_Y && !seenFromOutside(it, x, y, z, d)
+}
 
 /** Reports once everything below it is mounted: children's effects, colliders included, run before this one. */
 function Mounted({ id, children }: { id: string; children: ReactNode }) {
@@ -88,24 +120,32 @@ export function Interiors() {
   useFrame((_, dt) => {
     if ((live.wait -= dt) > 0 || !playerPose.ready) return
     live.wait = CHECK_SECONDS
-    const { x, z } = playerPose.position
+    const { x, y, z } = playerPose.position
+    const slack = useGame.getState().quality === 'low' || isConstrainedDevice() ? 12 : SLACK
     let add: Interior | null = null, least = Infinity, drop = false
     for (const it of INTERIORS) {
       const d = away(it.building.rect, x, z), has = live.on.includes(it.id)
-      if (has && d > it.near + SLACK) drop = true
-      if (!has && d < it.near && d < least) { least = d; add = it }
+      if (has && shouldDrop(it, x, y, z, d, slack)) drop = true
+      if (!has && shouldMount(it, x, y, z, d)) {
+        const score = d + verticalGap(it, y) * 2
+        if (score < least) { least = score; add = it }
+      }
     }
     if (!add && !drop) return
     // Nearest first, one at a time, so a building with three parts never stalls a single frame with all of them.
-    live.on = live.on.filter((id) => { const it = INTERIORS.find((i) => i.id === id)!; return away(it.building.rect, x, z) <= it.near + SLACK })
+    live.on = live.on.filter((id) => {
+      const it = INTERIORS.find((i) => i.id === id)!
+      return !shouldDrop(it, x, y, z, away(it.building.rect, x, z), slack)
+    })
     if (add) live.on.push(add.id)
     setOn([...live.on])
   })
 
   // Once the campus is up, quietly fetch the rest, so doors open at once later on.
+  // Skip eager prefetching on data-saver, low quality, or low-RAM devices.
   useEffect(() => {
     const save = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
-    if (save) return
+    if (save || useGame.getState().quality === 'low' || isConstrainedDevice()) return
     let live = true
     const id = setTimeout(async () => {
       for (const it of INTERIORS) if (live) await fetchPart(it).catch(() => undefined)

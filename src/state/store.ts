@@ -70,10 +70,20 @@ export function restore(raw: unknown): Saved {
 export const moved = (raw: unknown) => (isRecord(raw) ? { ...raw, lastPosition: null, lastHeading: null, lastBicycle: null } : raw)
 const once = (list: string[], id: string) => (list.includes(id) ? list : [...list, id])
 
+/** True on low-RAM phones/laptops where starting on `low` quality avoids OOM crashes and heavy GC pauses. */
+export function isConstrainedDevice(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const mem = (navigator as { deviceMemory?: number }).deviceMemory
+  if (typeof mem === 'number' && mem <= 4) return true
+  const coarse = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+  return coarse && (navigator.hardwareConcurrency ?? 8) <= 4
+}
+
 export const useGame = create<State>()(
   persist(
     (set, get) => ({
       ...saved,
+      quality: isConstrainedDevice() ? 'low' : saved.quality,
       timeSpeed: 1,
       tick: (s) => set((g) => ({ hour: wrap(g.hour + (s / 60) * g.timeSpeed) })),
       setHour: (hour) => set({ hour: wrap(hour) }),
@@ -94,7 +104,11 @@ export const useGame = create<State>()(
       version: 2,
       storage: deviceStorage(),
       migrate: (raw, from) => (from < 2 ? moved(raw) : raw),
-      merge: (raw, current) => ({ ...current, ...restore(raw) }),
+      merge: (raw, current) => {
+        const next = restore(raw)
+        const hasSavedQuality = isRecord(raw) && CHOICES.quality!.includes(raw.quality as string)
+        return { ...current, ...next, quality: hasSavedQuality ? next.quality : current.quality }
+      },
       partialize: (g) => Object.fromEntries(Object.keys(saved).map((k) => [k, g[k as keyof Saved]])) as Saved,
     },
   ),

@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
+import { makeCanvasTexture } from '../../../kit'
 import type { P3 } from '../../../types'
 import { DECK, HALL_GLASS, LOBBY, POOL_GLASS, SALON_DOOR, UPPER, WELL_DOORS, WARD_DOOR, WARD_Z, Y0, Y1 } from './plan'
 
@@ -114,22 +115,17 @@ export const UPPER_SIGNS: Sign[] = [
 
 let shared: THREE.MeshStandardMaterial | undefined
 function material() {
-  const c = document.createElement('canvas')
-  c.width = W
-  c.height = H
-  const g = c.getContext('2d')!
-  for (const [x, y, w, h, draw] of Object.values(CELLS)) {
-    g.save()
-    g.beginPath()
-    g.rect(x, y, w, h)
-    g.clip()
-    g.translate(x, y)
-    draw(g, w, h)
-    g.restore()
-  }
-  const map = new THREE.CanvasTexture(c)
-  map.colorSpace = THREE.SRGBColorSpace
-  map.anisotropy = 8
+  const map = makeCanvasTexture(W, H, (g) => {
+    for (const [x, y, w, h, draw] of Object.values(CELLS)) {
+      g.save()
+      g.beginPath()
+      g.rect(x, y, w, h)
+      g.clip()
+      g.translate(x, y)
+      draw(g, w, h)
+      g.restore()
+    }
+  })
   return new THREE.MeshStandardMaterial({ map, roughness: 0.55, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.14 })
 }
 const m4 = new THREE.Matrix4(), v = new THREE.Vector3()

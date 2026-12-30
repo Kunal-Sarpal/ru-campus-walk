@@ -1,37 +1,33 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import { rng } from '../../kit'
-import { makeCanvas } from '../../kit/textures'
+import { makeCanvasTexture, rng } from '../../kit'
 
 const SEGMENTS = 72
 
 /** Far tree lines: soft round crowns with gaps, one strip that repeats round the horizon. */
 function treeLine(): THREE.CanvasTexture {
-  const W = 2048, H = 128, [canvas, g] = makeCanvas(W, H), r = rng(11)
-  g.clearRect(0, 0, W, H)
-  const tones = ['#45583a', '#516643', '#3d4f35', '#5d7049']
-  let x = 0
-  while (x < W) {
-    const clump = 60 + r() * 260, tall = 0.35 + r() * 0.6
-    for (let i = 0; i < clump / 5; i++) {
-      const cx = x + r() * clump, h = H * tall * (0.45 + r() * 0.55), s = 9 + r() * 15
-      g.fillStyle = tones[Math.floor(r() * tones.length)]
-      for (const ox of [-W, 0, W]) {
-        g.beginPath()
-        g.ellipse(cx + ox, H - h + s, s * 1.15, s, 0, 0, 7)
-        g.fill()
-        g.fillRect(cx + ox - s * 0.7, H - h + s, s * 1.4, h)
+  const W = 2048, H = 128, r = rng(11)
+  return makeCanvasTexture(W, H, (g) => {
+    g.clearRect(0, 0, W, H)
+    const tones = ['#45583a', '#516643', '#3d4f35', '#5d7049']
+    let x = 0
+    while (x < W) {
+      const clump = 60 + r() * 260, tall = 0.35 + r() * 0.6
+      for (let i = 0; i < clump / 5; i++) {
+        const cx = x + r() * clump, h = H * tall * (0.45 + r() * 0.55), s = 9 + r() * 15
+        g.fillStyle = tones[Math.floor(r() * tones.length)]
+        for (const ox of [-W, 0, W]) {
+          g.beginPath()
+          g.ellipse(cx + ox, H - h + s, s * 1.15, s, 0, 0, 7)
+          g.fill()
+          g.fillRect(cx + ox - s * 0.7, H - h + s, s * 1.4, h)
+        }
       }
+      x += clump + r() * 130
     }
-    x += clump + r() * 130
-  }
-  g.fillStyle = tones[2]
-  g.fillRect(0, H - 9, W, 9)
-  const t = new THREE.CanvasTexture(canvas)
-  t.wrapS = THREE.RepeatWrapping
-  t.colorSpace = THREE.SRGBColorSpace
-  t.anisotropy = 4
-  return t
+    g.fillStyle = tones[2]
+    g.fillRect(0, H - 9, W, 9)
+  }, { wrapS: THREE.RepeatWrapping, anisotropy: 4 })
 }
 
 function ring(radii: readonly { r: number; h: number; repeat: number; shift: number }[], y0: number): THREE.BufferGeometry {

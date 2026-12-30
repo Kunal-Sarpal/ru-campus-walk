@@ -107,5 +107,7 @@ export type { PropDef, PropKind } from './props'
 // ---- Moving parts and text
 export { Door, Flagpole, Signboard, textTexture } from './components'
 export type { DoorProps, SignboardProps, TextStyle } from './components'
+export { canvasScale, makeCanvasTexture, releaseCanvasAfterUpload } from './canvasTex'
+export type { CanvasTextureOpts } from './canvasTex'
 /** Seeded random numbers, for layouts that must look the same on every visit. */
 export { rng } from './textures'

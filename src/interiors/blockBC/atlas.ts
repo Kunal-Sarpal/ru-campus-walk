@@ -3,7 +3,7 @@
  * Layout is plain data (testable); the canvas is drawn the first time the texture is needed.
  */
 import * as THREE from 'three'
-import type { Batch } from '../../kit'
+import { makeCanvasTexture, type Batch } from '../../kit'
 import type { P3 } from '../../types'
 
 export type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void
@@ -38,23 +38,17 @@ export class Atlas {
 
   /** Draws everything. The caller disposes the texture. */
   texture(): THREE.CanvasTexture {
-    const c = document.createElement('canvas')
-    c.width = this.width
-    c.height = this.height
-    const g = c.getContext('2d')!
-    for (const { x, y, w, h, draw } of this.cells.values()) {
-      g.save()
-      g.translate(x, y)
-      g.beginPath()
-      g.rect(-PAD / 2, -PAD / 2, w + PAD, h + PAD)
-      g.clip()
-      draw(g, w, h)
-      g.restore()
-    }
-    const t = new THREE.CanvasTexture(c)
-    t.colorSpace = THREE.SRGBColorSpace
-    t.anisotropy = 8
-    return t
+    return makeCanvasTexture(this.width, this.height, (g) => {
+      for (const { x, y, w, h, draw } of this.cells.values()) {
+        g.save()
+        g.translate(x, y)
+        g.beginPath()
+        g.rect(-PAD / 2, -PAD / 2, w + PAD, h + PAD)
+        g.clip()
+        draw(g, w, h)
+        g.restore()
+      }
+    })
   }
 }
 

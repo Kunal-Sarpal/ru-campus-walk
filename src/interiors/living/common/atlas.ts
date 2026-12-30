@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { makeCanvasTexture } from '../../../kit'
 import { ART } from './art'
 
 /**
@@ -41,27 +42,24 @@ export function cellRect(cell: Cell): [number, number, number, number] {
 let texture: THREE.CanvasTexture | undefined
 export function atlasTexture(): THREE.Texture {
   if (texture) return texture
-  const c = document.createElement('canvas')
-  c.width = c.height = SIZE
-  const g = c.getContext('2d')!
-  for (const k of CELLS) {
-    const { x, y, w, h } = PLACED[k]
-    g.save()
-    g.beginPath()
-    g.rect(x, y, w, h)
-    g.clip()
-    g.translate(x, y)
-    ART[k].draw(g, w, h)
-    g.restore()
-    // Smear the edges into the padding.
-    g.drawImage(c, x, y, 1, h, x - PAD, y, PAD, h)
-    g.drawImage(c, x + w - 1, y, 1, h, x + w, y, PAD, h)
-    g.drawImage(c, x - PAD, y, w + PAD * 2, 1, x - PAD, y - PAD, w + PAD * 2, PAD)
-    g.drawImage(c, x - PAD, y + h - 1, w + PAD * 2, 1, x - PAD, y + h, w + PAD * 2, PAD)
-  }
-  texture = new THREE.CanvasTexture(c)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 8
+  texture = makeCanvasTexture(SIZE, SIZE, (g, scale, c) => {
+    for (const k of CELLS) {
+      const { x, y, w, h } = PLACED[k]
+      g.save()
+      g.beginPath()
+      g.rect(x, y, w, h)
+      g.clip()
+      g.translate(x, y)
+      ART[k].draw(g, w, h)
+      g.restore()
+      // Smear the edges into the padding (source coords in physical canvas pixels, dest in scaled coords).
+      const sx = x * scale, sy = y * scale, sw = Math.max(1, w * scale), sh = Math.max(1, h * scale), px = Math.max(1, scale)
+      g.drawImage(c, sx, sy, px, sh, x - PAD, y, PAD, h)
+      g.drawImage(c, sx + sw - px, sy, px, sh, x + w, y, PAD, h)
+      g.drawImage(c, (x - PAD) * scale, sy, (w + PAD * 2) * scale, px, x - PAD, y - PAD, w + PAD * 2, PAD)
+      g.drawImage(c, (x - PAD) * scale, sy + sh - px, (w + PAD * 2) * scale, px, x - PAD, y + h, w + PAD * 2, PAD)
+    }
+  })
   texture.name = 'living-atlas'
   return texture
 }
